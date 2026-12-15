@@ -4,7 +4,7 @@
  * normalisation, recurring jobs, sign-in checks) therefore applies to agents too.
  */
 
-export type ApiCall = <T>(method: "GET" | "POST" | "PATCH" | "DELETE", path: string, body?: unknown) => Promise<T>;
+export type ApiCall = <T>(method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown) => Promise<T>;
 
 /** The caller's sign-in, copied from the /mcp request onto each internal API request. */
 const FORWARDED_HEADERS = ["cf-access-jwt-assertion", "cookie"];

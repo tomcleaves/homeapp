@@ -91,9 +91,10 @@ issuer and AUD. So the API stays protected even if a route is ever left uncovere
 ## Connect Claude (MCP)
 
 The Worker also serves an [MCP](https://modelcontextprotocol.io) server at `/mcp`, so Claude (or another
-agent) can manage the **recipe library** and **house jobs**: list and search recipes, add, rename or delete
-them; list, add, update and tick off jobs; manage parts; and read the shopping list. Meal planning isn't
-exposed yet.
+agent) can use the **meal plan**, the **recipe library** and **house jobs**: read a week, fill or clear a
+slot from the library or a link, add leftovers; list and search recipes, add, rename or delete them; list,
+add, update and tick off jobs; manage parts; and read the shopping list. Claude shows it as
+**The Weekly Table**.
 
 Sign-in is Cloudflare Access again, using **managed OAuth**: Claude gets a `401` pointing at Access,
 opens the same one-time-PIN login in your browser, and from then on Access forwards the usual JWT to the
@@ -124,6 +125,21 @@ If Claude can't complete the login, check: the redirect URI above is allowed; `/
 aren't being redirected by the main app (add `/.well-known/oauth-protected-resource*` as a second path on the
 `/mcp` app if they are); and `ACCESS_AUD` includes the `/mcp` app's tag (otherwise the Worker answers 401).
 A Cloudflare **MCP server portal** in front of `/mcp` is the fallback; it needs a custom domain.
+
+### Using it
+
+When Claude connects, the server tells it today's date (UK), how the app works and your house rules
+(severity meanings, reuse existing room names, ask what a job cost when ticking it off, confirm before
+deleting). `homeapp_overview` gives it the day's summary in one call, and adding a job reuses an existing
+room's spelling and flags similar open jobs. Things to ask:
+
+- "What's for dinner this week?" / "Put the chicken traybake on Friday, with leftovers for Saturday lunch."
+- "Add a job: the downstairs loo is leaking, high priority, due Friday, need a new washer."
+- "We fixed the gutter, it cost £85." / "What's on the shopping list?"
+
+There are also four ready-made prompts (in Claude's "+" menu, or as `/` commands in Claude Code):
+**Weekly house review**, **Plan meals** (optionally for a given week), **Shopping trip** (ticks parts off as
+you buy them) and **Log a house job** (from a description).
 
 ### Trying it locally
 

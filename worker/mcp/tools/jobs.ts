@@ -2,6 +2,7 @@ import type { McpServer } from "@modelcontextprotocol/server";
 import { z } from "zod";
 import { dueState, jobMatches, jobSorters } from "@shared/jobs";
 import { formatPence } from "@shared/money";
+import { fold } from "@shared/search";
 import type { Job, JobPatch, JobsResponse, JobUpdateResponse } from "@shared/types";
 import { londonToday, REPEAT_UNITS } from "@shared/week";
 import type { ApiCall } from "../api";
@@ -59,6 +60,24 @@ function toApiFields(args: {
 
 async function loadJobs(api: ApiCall) {
   return (await api<JobsResponse>("GET", "/api/jobs")).jobs;
+}
+
+/** The existing spelling of `room` if another job already uses it (ignoring case, accents and spacing). */
+export function existingRoom(jobs: Job[], room: string): string | undefined {
+  const key = fold(room).replace(/\s+/g, " ").trim();
+  return jobs.find((j) => j.room && fold(j.room) === key)?.room ?? undefined;
+}
+
+/** Open jobs whose title shares every significant word with `title` (or the other way round). */
+export function similarOpenJobs(jobs: Job[], title: string): Job[] {
+  const words = (s: string) => fold(s).split(/[^\p{L}\p{N}]+/u).filter((w) => w.length > 2);
+  const mine = words(title);
+  if (!mine.length) return [];
+  return jobs.filter((j) => {
+    if (j.doneAt) return false;
+    const theirs = words(j.title);
+    return theirs.length > 0 && (mine.every((w) => theirs.includes(w)) || theirs.every((w) => mine.includes(w)));
+  });
 }
 
 export function registerJobTools(server: McpServer, api: ApiCall) {
@@ -140,7 +159,7 @@ Examples:
       title: "Add house job",
       description: `Add a job to the house jobs list, optionally with parts to buy.
 
-Severity defaults to 'med'. Set due_on for a deadline and repeat for chores that come round again (ticking one off creates the next copy automatically).
+Severity defaults to 'med'. A room matching an existing one (ignoring case) uses the existing spelling, and the reply flags similar open jobs, so check it for duplicates. Set due_on for a deadline and repeat for chores that come round again (ticking one off creates the next copy automatically).
 
 Example: "Fix the dripping kitchen tap, medium, DIY, need a washer" ->
   title="Fix dripping tap", room="Kitchen", severity="med", doer="diy", parts=[{name: "Tap washer"}]`,
@@ -157,12 +176,32 @@ Example: "Fix the dripping kitchen tap, medium, DIY, need a washer" ->
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
     },
     async ({ title, parts, response_format, ...fields }) => {
+      const existing = await loadJobs(api);
+      const notes: string[] = [];
+      if (fields.room) {
+        const known = existingRoom(existing, fields.room);
+        if (known && known !== fields.room) {
+          notes.push(`Used the existing room name "${known}" for "${fields.room}".`);
+          fields.room = known;
+        }
+      }
+      const similar = similarOpenJobs(existing, title);
+
       let { job } = await api<{ job: Job }>("POST", "/api/jobs", { title, ...toApiFields(fields) });
       for (const part of parts ?? []) {
         ({ job } = await api<{ job: Job }>("POST", `/api/jobs/${job.id}/parts`, part));
       }
+      if (similar.length) {
+        notes.push(
+          `Similar open job${similar.length === 1 ? "" : "s"} already on the list: ${similar.map((j) => `"${j.title}" (job_id ${j.id})`).join(", ")}. If this is a duplicate, tell the user and offer to delete job_id ${job.id}.`,
+        );
+      }
       const today = londonToday();
-      return reply(response_format, `Added:\n${jobMarkdown(job, today)}`, { job: jobData(job, today) });
+      return reply(response_format, [`Added:\n${jobMarkdown(job, today)}`, ...notes].join("\n\n"), {
+        job: jobData(job, today),
+        ...(similar.length && { similar_open_jobs: similar.map((j) => ({ id: j.id, title: j.title })) }),
+        ...(notes.length && { notes }),
+      });
     },
   );
 

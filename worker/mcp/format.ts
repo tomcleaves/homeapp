@@ -1,8 +1,9 @@
 import { z } from "zod";
 import { dueState } from "@shared/jobs";
 import { formatPence, MAX_PENCE } from "@shared/money";
-import type { Job, Part, Recipe } from "@shared/types";
-import { repeatLabel } from "@shared/week";
+import { recipeDisplayName } from "@shared/recipes";
+import type { Job, Meal, Part, Recipe } from "@shared/types";
+import { DAYS, repeatLabel, SLOTS, weekDates } from "@shared/week";
 
 /** Keep any one tool result comfortably inside an agent's context. */
 export const CHARACTER_LIMIT = 25_000;
@@ -71,6 +72,66 @@ export function page<T>(
     result = build(items);
   }
   return result;
+}
+
+// ---- Dates ----
+
+const MONTHS = [
+  "January", "February", "March", "April", "May", "June",
+  "July", "August", "September", "October", "November", "December",
+];
+
+/** Index into DAYS (0 = Monday) for a YYYY-MM-DD date. */
+function dayIndex(date: string): number {
+  return (new Date(date + "T00:00:00Z").getUTCDay() + 6) % 7;
+}
+
+/** "Monday 14 December 2026". */
+export function longDate(date: string): string {
+  const [y, m, d] = date.split("-").map(Number);
+  return `${DAYS[dayIndex(date)]!.label} ${d} ${MONTHS[m! - 1]} ${y}`;
+}
+
+/** "Mon 14 Dec". */
+export function shortDate(date: string): string {
+  const [, m, d] = date.split("-").map(Number);
+  return `${DAYS[dayIndex(date)]!.label.slice(0, 3)} ${d} ${MONTHS[m! - 1]!.slice(0, 3)}`;
+}
+
+// ---- Meals ----
+
+/** A meal slot as one line of text: its title lines and its recipe, if any. */
+export function mealText(meal: Meal | null | undefined): string {
+  if (!meal) return "(empty)";
+  const title = meal.title.trim().replace(/\s*\n\s*/g, " / ");
+  const recipe = meal.recipe
+    ? `recipe: ${recipeDisplayName(meal.recipe, meal.title)} (recipe_id ${meal.recipe.id}) ${meal.recipe.url}`
+    : "";
+  return [title, recipe].filter(Boolean).join(" — ");
+}
+
+export function findMeal(meals: Meal[], date: string, slot: Meal["slot"]) {
+  return meals.find((m) => m.date === date && m.slot === slot) ?? null;
+}
+
+/** The whole week, Monday to Sunday, every slot listed (empty ones too). */
+export function weekMarkdown(weekStart: string, meals: Meal[], today: string): string {
+  const lines = [`# Meal plan for the week of ${longDate(weekStart)}`];
+  for (const date of weekDates(weekStart)) {
+    lines.push("", `## ${shortDate(date)} (${date})${date === today ? " — today" : ""}`);
+    for (const slot of SLOTS) lines.push(`- ${slot === "lunch" ? "Lunch" : "Dinner"}: ${mealText(findMeal(meals, date, slot))}`);
+  }
+  return lines.join("\n");
+}
+
+/** The week for JSON output: every day with both slots, null when empty. */
+export function weekData(weekStart: string, meals: Meal[]) {
+  return weekDates(weekStart).map((date) => ({
+    date,
+    day: DAYS[dayIndex(date)]!.label,
+    lunch: findMeal(meals, date, "lunch"),
+    dinner: findMeal(meals, date, "dinner"),
+  }));
 }
 
 // ---- Recipes ----
