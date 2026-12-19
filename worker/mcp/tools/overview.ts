@@ -24,7 +24,7 @@ export function registerOverviewTool(server: McpServer, api: ApiCall) {
     "homeapp_overview",
     {
       title: "Overview",
-      description: `A one-call summary of The Weekly Table: today's date, house jobs by urgency (with the most urgent), the rooms already in use, the shopping list size, this week's meal plan, and recently planned recipes.
+      description: `A one-call summary of Home App: today's date, house jobs by urgency (with the most urgent), the rooms already in use, the shopping list size, this week's meal plan, and recently planned recipes.
 
 Call this first when you need context, e.g. "What's going on at home?", or before adding a job (to reuse an existing room name).`,
       inputSchema: z.strictObject({ response_format: responseFormat }),
@@ -56,7 +56,7 @@ Call this first when you need context, e.g. "What's going on at home?", or befor
       const empty = days.flatMap((d) => SLOTS.filter((s) => !d[s]).map((s) => `${d.date} ${s}`));
 
       const markdown = [
-        `# The Weekly Table — ${longDate(today)} (${today})`,
+        `# Home App — ${longDate(today)} (${today})`,
         "",
         `## House jobs: ${open.length} open`,
         `${byState.overdue} overdue, ${byState["due-soon"]} due within 7 days, ${byState.upcoming} coming up later, ${byState.none} with no due date.`,

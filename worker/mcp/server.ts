@@ -15,7 +15,7 @@ import { registerRecipeTools } from "./tools/recipes";
  */
 export function instructions(today: string): string {
   const monday = mondayOf(today);
-  return `The Weekly Table is Tom and Sophia's home app: a lunch & dinner plan, a recipe library, and a house-jobs to-do list with parts to buy.
+  return `Home App is Tom and Sophia's app for running their home: a lunch & dinner plan, a recipe library, and a house-jobs to-do list with parts to buy.
 
 Today is ${longDate(today)} (${today}), UK time. This week runs Monday ${monday} to Sunday ${addDays(monday, 6)}; next week starts ${addDays(monday, 7)}. Turn relative dates ("Friday", "next week") into YYYY-MM-DD yourself.
 

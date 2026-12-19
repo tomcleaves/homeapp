@@ -41,9 +41,9 @@ function errorMessage(status: number, data: unknown): string {
     case 400:
       return `The app rejected the input: ${detail || "invalid request"}. Fix the arguments and try again.`;
     case 401:
-      return "Not signed in to The Weekly Table. Reconnect the connector to sign in again.";
+      return "Not signed in to Home App. Reconnect the connector to sign in again.";
     case 403:
-      return "This account isn't allowed to use The Weekly Table.";
+      return "This account isn't allowed to use Home App.";
     case 404:
       return `${detail || "Not found"}. List the items first (homeapp_list_jobs / homeapp_list_recipes) to get a current id.`;
     case 409:

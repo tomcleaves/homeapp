@@ -13,7 +13,7 @@ export function registerPrompts(server: McpServer) {
       description: "What's overdue or due soon, what to tackle this weekend, and what to buy",
     },
     () =>
-      ask(`Give me a weekly review of our house jobs in The Weekly Table.
+      ask(`Give me a weekly review of our house jobs in Home App.
 
 1. Call homeapp_overview, then homeapp_list_jobs with due="on_todo_list".
 2. Summarise what's overdue and what's due in the next 7 days, most urgent first.
@@ -32,7 +32,7 @@ Keep it short. Don't change anything unless I ask.`),
       }),
     },
     ({ week }) =>
-      ask(`Help me plan meals for ${week?.trim() || "this week"} in The Weekly Table.
+      ask(`Help me plan meals for ${week?.trim() || "this week"} in Home App.
 
 1. Call homeapp_get_week for that week to see what's already planned and which slots are empty.
 2. Call homeapp_list_recipes (it's sorted most recently planned first) to see the library.
@@ -65,7 +65,7 @@ Keep it short. Don't change anything unless I ask.`),
       }),
     },
     ({ description }) =>
-      ask(`Add this to our house jobs in The Weekly Table: "${description}"
+      ask(`Add this to our house jobs in Home App: "${description}"
 
 1. Call homeapp_overview to see the rooms already in use and check for a similar open job (homeapp_list_jobs with a query) so we don't add a duplicate.
 2. Work out a short title, the room (reuse an existing room name), severity (high = safety, damage or getting worse; med = normal; low = nice to have), DIY or trade if it's obvious, any due date, and parts to buy.
