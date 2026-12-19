@@ -77,7 +77,7 @@ describe("MCP endpoint", () => {
       serverInfo: { name: string; title: string };
       capabilities: Record<string, unknown>;
     };
-    expect(result.serverInfo).toMatchObject({ name: "homeapp-mcp-server", title: "The Weekly Table" });
+    expect(result.serverInfo).toMatchObject({ name: "homeapp-mcp-server", title: "Home App" });
     expect(result.instructions).toContain(`(${londonToday()})`);
     expect(result.instructions).toContain("homeapp_overview");
     expect(result.capabilities).toHaveProperty("prompts");

@@ -94,7 +94,7 @@ The Worker also serves an [MCP](https://modelcontextprotocol.io) server at `/mcp
 agent) can use the **meal plan**, the **recipe library** and **house jobs**: read a week, fill or clear a
 slot from the library or a link, add leftovers; list and search recipes, add, rename or delete them; list,
 add, update and tick off jobs; manage parts; and read the shopping list. Claude shows it as
-**The Weekly Table**.
+**Home App**.
 
 Sign-in is Cloudflare Access again, using **managed OAuth**: Claude gets a `401` pointing at Access,
 opens the same one-time-PIN login in your browser, and from then on Access forwards the usual JWT to the

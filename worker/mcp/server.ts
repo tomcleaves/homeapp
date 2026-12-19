@@ -51,7 +51,7 @@ export function handleMcp(request: Request, fetchApi: (request: Request) => Resp
       const server = new McpServer(
         {
           name: "homeapp-mcp-server",
-          title: "The Weekly Table",
+          title: "Home App",
           version: "1.1.0",
           websiteUrl: new URL(request.url).origin,
         },
