@@ -1,4 +1,4 @@
-# The Weekly Table
+# Home App
 
 A shared home app for two (meal plan, recipe library, house-jobs list), running entirely on Cloudflare's free tier.
 

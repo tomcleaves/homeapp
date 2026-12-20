@@ -6,7 +6,7 @@
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Palette carried over from The Weekly Table artifact (sage green + warm amber),
+ * Palette carried over from the original claude.ai artifact (sage green + warm amber),
  * mapped onto shadcn's token names so every shadcn component picks it up.
  */
 :root {

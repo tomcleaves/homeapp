@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## What this is
 
-"The Weekly Table": a home app shared by two people (Tom and Sophia) on Cloudflare's free tier: a lunch & dinner planner, a recipe library of everything they've planned, and a house-jobs to-do list. It replaces an earlier claude.ai artifact. Planned later (not built yet): ingredient extraction and per-meal cost estimates from Ocado order emails, which will hang off the `recipes` table. Keep everything within free-tier services.
+"Home App": an app shared by two people (Tom and Sophia) on Cloudflare's free tier: a lunch & dinner planner, a recipe library of everything they've planned, and a house-jobs to-do list. It replaces an earlier claude.ai artifact. Planned later (not built yet): ingredient extraction and per-meal cost estimates from Ocado order emails, which will hang off the `recipes` table. Keep everything within free-tier services.
 
 ## Commands
 
