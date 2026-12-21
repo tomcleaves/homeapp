@@ -232,6 +232,7 @@ describe("MCP house job tools", () => {
 
     await tool("homeapp_delete_job", { job_id: job.id });
     const gone = await tool("homeapp_get_job", { job_id: job.id });
+    expect(gone.isError).toBe(true);
     expect(gone.content[0]!.text).toContain(`No job with id ${job.id}`);
   });
 
@@ -248,6 +249,13 @@ describe("MCP house job tools", () => {
 
     const listed = await data<{ jobs: (JobData & { room: string })[] }>("homeapp_list_jobs", { room: "Mcp Utility Room" });
     expect(listed.jobs.map((j) => j.room)).toEqual(["Mcp Utility Room", "Mcp Utility Room"]);
+
+    // Listing by room uses the same rule: case, accents and spacing don't matter.
+    await data("homeapp_create_job", { title: "Mcp fix espresso machine", room: "Mcp Café" });
+    for (const room of ["mcp cafe", "  MCP   Café "]) {
+      const cafe = await data<{ jobs: JobData[] }>("homeapp_list_jobs", { room });
+      expect(cafe.jobs.map((j) => j.title)).toEqual(["Mcp fix espresso machine"]);
+    }
 
     const unrelated = await tool("homeapp_create_job", { title: "Mcp paint the shed", room: "Mcp Garden" });
     expect(unrelated.content[0]!.text).not.toContain("Similar open job");
@@ -320,7 +328,20 @@ describe("MCP meal tools", () => {
       recipe_id: 1,
       recipe_url: "https://example.com/x",
     });
+    expect(both.isError).toBe(true);
     expect(both.content[0]!.text).toContain("not both");
+
+    // Calls that would change nothing are errors too, so they aren't reported as done.
+    const nothing = [
+      await tool("homeapp_set_meal", { date: addDays(monday, 3), slot: "dinner" }),
+      await tool("homeapp_update_job", { job_id: 1 }),
+      await tool("homeapp_update_part", { part_id: 1 }),
+      await tool("homeapp_update_recipe", { recipe_id: 1 }),
+    ];
+    for (const result of nothing) {
+      expect(result.isError).toBe(true);
+      expect(result.content[0]!.text).toContain("Nothing to change");
+    }
 
     const missing = await tool("homeapp_set_meal", { date: addDays(monday, 3), slot: "dinner", recipe_id: 999999 });
     expect(missing.isError).toBe(true);
@@ -351,5 +372,34 @@ describe("MCP overview", () => {
 
     const md = await tool("homeapp_overview");
     expect(md.content[0]!.text).toContain("Rooms in use");
+  });
+});
+
+describe("MCP recent recipes", () => {
+  it("counts only meals up to today as recent, and shows future plans as next", async () => {
+    const today = londonToday();
+    const past = await data<{ recipe: { id: number } }>("homeapp_add_recipe", {
+      url: "https://example.com/mcp-recent-past",
+      title: "Mcp had last month",
+    });
+    const future = await data<{ recipe: { id: number } }>("homeapp_add_recipe", {
+      url: "https://example.com/mcp-recent-future",
+      title: "Mcp only planned ahead",
+    });
+    const lastMonth = addDays(today, -30);
+    const nextMonth = addDays(today, 30);
+    await tool("homeapp_set_meal", { date: lastMonth, slot: "dinner", recipe_id: past.recipe.id });
+    await tool("homeapp_set_meal", { date: nextMonth, slot: "dinner", recipe_id: future.recipe.id });
+
+    const overview = await data<{ recipes: { recently_had: { id: number; last_had: string }[] } }>("homeapp_overview");
+    expect(overview.recipes.recently_had).toContainEqual(expect.objectContaining({ id: past.recipe.id, last_had: lastMonth }));
+    expect(overview.recipes.recently_had.map((r) => r.id)).not.toContain(future.recipe.id);
+
+    const list = await tool("homeapp_list_recipes", { query: "mcp" });
+    const text = list.content[0]!.text;
+    expect(text).toContain(`last had ${lastMonth} dinner`);
+    expect(text).toContain(`next on ${nextMonth} dinner`);
+    // The one we've actually had comes before the one that's only planned.
+    expect(text.indexOf("Mcp had last month")).toBeLessThan(text.indexOf("Mcp only planned ahead"));
   });
 });

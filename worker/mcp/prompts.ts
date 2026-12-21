@@ -35,7 +35,7 @@ Keep it short. Don't change anything unless I ask.`),
       ask(`Help me plan meals for ${week?.trim() || "this week"} in Home App.
 
 1. Call homeapp_get_week for that week to see what's already planned and which slots are empty.
-2. Call homeapp_list_recipes (it's sorted most recently planned first) to see the library.
+2. Call homeapp_list_recipes to see the library. It's sorted by when we last had each recipe, most recent first; "next on" shows ones already planned.
 3. Suggest a recipe for each empty dinner (and lunch, if I usually plan lunches), favouring recipes we haven't had recently and avoiding repeats within the week. Consider leftovers for the next day's lunch.
 4. Show the suggestions as a table and ask me to confirm or swap any.
 5. Only after I confirm, fill them in with homeapp_set_meal (using recipe_id) and homeapp_add_leftovers where I agreed.`),

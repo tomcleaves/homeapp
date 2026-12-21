@@ -3,15 +3,18 @@ import { z } from "zod";
 import { matchesSearch } from "@shared/search";
 import type { Recipe, RecipesResponse } from "@shared/types";
 import type { ApiCall } from "../api";
-import { page, paging, recipeMarkdown, reply, responseFormat, text } from "../format";
+import { londonToday } from "@shared/week";
+import { fail, lastHad, page, paging, recipeMarkdown, reply, responseFormat, text } from "../format";
 
 const recipeId = z.number().int().positive().describe("The recipe's id, from homeapp_list_recipes");
 
-/** Most recently planned first, then newest added. */
-function byRecent(a: Recipe, b: Recipe) {
-  const lastA = a.uses[0]?.date ?? "";
-  const lastB = b.uses[0]?.date ?? "";
-  return lastB.localeCompare(lastA) || b.createdAt - a.createdAt;
+/** Most recently had (up to today) first, then newest added. Future plans don't count as "recent". */
+function byRecent(today: string) {
+  return (a: Recipe, b: Recipe) => {
+    const lastA = lastHad(a, today)?.date ?? "";
+    const lastB = lastHad(b, today)?.date ?? "";
+    return lastB.localeCompare(lastA) || b.createdAt - a.createdAt;
+  };
 }
 
 export function registerRecipeTools(server: McpServer, api: ApiCall) {
@@ -21,7 +24,7 @@ export function registerRecipeTools(server: McpServer, api: ApiCall) {
       title: "List recipes",
       description: `List or search the recipe library: every recipe link Tom and Sophia have saved or planned, with when it was last on the meal plan.
 
-Most recently planned first. Search is accent-insensitive and every word must match the name, link or the names of meals that used it.
+Most recently had first (meals planned for future dates are shown as "next on", and don't count as recent). Search is accent-insensitive and every word must match the name, link or the names of meals that used it.
 
 Examples:
   - "What curry recipes do we have?" -> query="curry"
@@ -34,13 +37,14 @@ Examples:
       annotations: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ query, limit, offset, response_format }) => {
+      const today = londonToday();
       const { recipes } = await api<RecipesResponse>("GET", "/api/recipes");
-      const found = recipes.filter((r) => !query || matchesSearch(r, query)).sort(byRecent);
+      const found = recipes.filter((r) => !query || matchesSearch(r, query)).sort(byRecent(today));
       return page(found, { limit, offset, format: response_format }, {
         key: "recipes",
         heading: query ? `Recipes matching "${query}"` : "Recipe library",
         empty: query ? `No recipes match "${query}". Try fewer or different words.` : "The recipe library is empty.",
-        item: recipeMarkdown,
+        item: (r) => recipeMarkdown(r, today),
         data: (r) => r,
       });
     },
@@ -62,7 +66,7 @@ Links are stored in canonical form (tracking parameters and #anchors removed), s
     },
     async ({ url, title, response_format }) => {
       const { recipe } = await api<{ recipe: Recipe }>("POST", "/api/recipes", { url, title });
-      return reply(response_format, `Saved to the library:\n${recipeMarkdown(recipe)}`, { recipe });
+      return reply(response_format, `Saved to the library:\n${recipeMarkdown(recipe, londonToday())}`, { recipe });
     },
   );
 
@@ -81,9 +85,9 @@ Links are stored in canonical form (tracking parameters and #anchors removed), s
       annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false },
     },
     async ({ recipe_id, title, url, response_format }) => {
-      if (title === undefined && url === undefined) return text("Nothing to change: pass a title and/or a url.");
+      if (title === undefined && url === undefined) return fail("Nothing to change: pass a title and/or a url.");
       const { recipe } = await api<{ recipe: Recipe }>("PATCH", `/api/recipes/${recipe_id}`, { title, url });
-      return reply(response_format, `Updated:\n${recipeMarkdown(recipe)}`, { recipe });
+      return reply(response_format, `Updated:\n${recipeMarkdown(recipe, londonToday())}`, { recipe });
     },
   );
 

@@ -25,9 +25,13 @@ export const toPence = (gbp: number) => Math.round(gbp * 100);
 export type ToolResult = {
   content: { type: "text"; text: string }[];
   structuredContent?: Record<string, unknown>;
+  isError?: boolean;
 };
 
 export const text = (value: string): ToolResult => ({ content: [{ type: "text", text: value }] });
+
+/** A tool error the agent can act on (bad arguments, nothing found), so it isn't mistaken for success. */
+export const fail = (message: string): ToolResult => ({ content: [{ type: "text", text: message }], isError: true });
 
 /** JSON mode: the data as structuredContent plus the same data as text, per the MCP spec. */
 export const json = (value: Record<string, unknown>): ToolResult => ({
@@ -136,12 +140,25 @@ export function weekData(weekStart: string, meals: Meal[]) {
 
 // ---- Recipes ----
 
-export function recipeMarkdown(r: Recipe): string {
-  const last = r.uses[0];
-  const used = r.uses.length
-    ? `planned ${r.uses.length}× (last ${last!.date} ${last!.slot}${last!.title && last!.title !== r.displayName ? `, as "${last!.title}"` : ""})`
-    : "not planned yet";
-  return `- **${r.displayName}** (recipe_id ${r.id}) — ${r.url} — ${used}`;
+/** The most recent time a recipe was on the plan on or before `today` (uses are newest first). */
+export function lastHad(r: Recipe, today: string) {
+  return r.uses.find((u) => u.date <= today);
+}
+
+/** The soonest time it's planned after `today`. */
+export function nextPlanned(r: Recipe, today: string) {
+  return r.uses.filter((u) => u.date > today).at(-1);
+}
+
+export function recipeMarkdown(r: Recipe, today: string): string {
+  const last = lastHad(r, today);
+  const next = nextPlanned(r, today);
+  const facts = [
+    r.uses.length ? `planned ${r.uses.length}×` : "not planned yet",
+    last && `last had ${last.date} ${last.slot}${last.title && last.title !== r.displayName ? ` as "${last.title}"` : ""}`,
+    next && `next on ${next.date} ${next.slot}`,
+  ].filter(Boolean);
+  return `- **${r.displayName}** (recipe_id ${r.id}) — ${r.url} — ${facts.join(", ")}`;
 }
 
 // ---- Jobs ----

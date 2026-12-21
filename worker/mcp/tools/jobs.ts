@@ -6,7 +6,7 @@ import { fold } from "@shared/search";
 import type { Job, JobPatch, JobsResponse, JobUpdateResponse } from "@shared/types";
 import { londonToday, REPEAT_UNITS } from "@shared/week";
 import type { ApiCall } from "../api";
-import { jobData, jobMarkdown, page, paging, pounds, reply, responseFormat, text, toPence } from "../format";
+import { fail, jobData, jobMarkdown, page, paging, pounds, reply, responseFormat, text, toPence } from "../format";
 
 const jobId = z.number().int().positive().describe("The job's id, from homeapp_list_jobs");
 const partId = z.number().int().positive().describe("The part's id, shown next to each part by homeapp_list_jobs");
@@ -62,10 +62,15 @@ async function loadJobs(api: ApiCall) {
   return (await api<JobsResponse>("GET", "/api/jobs")).jobs;
 }
 
-/** The existing spelling of `room` if another job already uses it (ignoring case, accents and spacing). */
+/** How rooms are compared everywhere: ignoring case, accents and spacing ("Café " = "cafe"). */
+export function roomKey(room: string): string {
+  return fold(room).replace(/\s+/g, " ").trim();
+}
+
+/** The existing spelling of `room` if another job already uses it. */
 export function existingRoom(jobs: Job[], room: string): string | undefined {
-  const key = fold(room).replace(/\s+/g, " ").trim();
-  return jobs.find((j) => j.room && fold(j.room) === key)?.room ?? undefined;
+  const key = roomKey(room);
+  return jobs.find((j) => j.room && roomKey(j.room) === key)?.room ?? undefined;
 }
 
 /** Open jobs whose title shares every significant word with `title` (or the other way round). */
@@ -97,7 +102,7 @@ Examples:
       inputSchema: z.strictObject({
         status: z.enum(["open", "done", "all"]).default("open").describe("open (still to do), done, or all"),
         query: z.string().max(200).optional().describe("Words to find in the title, room or notes"),
-        room: z.string().max(60).optional().describe("Only jobs in this room (case-insensitive)"),
+        room: z.string().max(60).optional().describe("Only jobs in this room (ignoring case, accents and spacing)"),
         severity: severity.optional(),
         doer: z.enum(["diy", "trade", "undecided"]).optional().describe("Only DIY, tradesperson, or undecided jobs"),
         due: z
@@ -112,11 +117,11 @@ Examples:
     },
     async (args) => {
       const today = londonToday();
-      const room = args.room?.trim().toLowerCase();
+      const room = args.room ? roomKey(args.room) : "";
       const found = (await loadJobs(api))
         .filter((j) => args.status === "all" || (args.status === "done") === (j.doneAt !== null))
         .filter((j) => !args.query || jobMatches(j, args.query))
-        .filter((j) => !room || j.room?.toLowerCase() === room)
+        .filter((j) => !room || (j.room !== null && roomKey(j.room) === room))
         .filter((j) => !args.severity || j.severity === args.severity)
         .filter((j) => !args.doer || (j.doer ?? "undecided") === args.doer)
         .filter((j) => {
@@ -147,7 +152,7 @@ Examples:
     },
     async ({ job_id, response_format }) => {
       const job = (await loadJobs(api)).find((j) => j.id === job_id);
-      if (!job) return text(`No job with id ${job_id}. Use homeapp_list_jobs (status='all') to find it.`);
+      if (!job) return fail(`No job with id ${job_id}. Use homeapp_list_jobs (status='all') to find it.`);
       const today = londonToday();
       return reply(response_format, jobMarkdown(job, today), { job: jobData(job, today) });
     },
@@ -232,7 +237,7 @@ Example: "Fix the dripping kitchen tap, medium, DIY, need a washer" ->
         ...(actual_gbp !== undefined && { actualPence: actual_gbp === null ? null : toPence(actual_gbp) }),
         ...(done !== undefined && { done, today }),
       };
-      if (!Object.keys(patch).length) return text("Nothing to change: pass at least one field.");
+      if (!Object.keys(patch).length) return fail("Nothing to change: pass at least one field.");
       const res = await api<JobUpdateResponse>("PATCH", `/api/jobs/${job_id}`, patch);
       const lines = [`Updated:\n${jobMarkdown(res.job, today)}`];
       if (res.created) lines.push(`\nNext occurrence created:\n${jobMarkdown(res.created, today)}`);
@@ -296,7 +301,7 @@ Example: "Fix the dripping kitchen tap, medium, DIY, need a washer" ->
     },
     async ({ part_id, response_format, ...patch }) => {
       if (Object.values(patch).every((v) => v === undefined)) {
-        return text("Nothing to change: pass bought, name and/or url.");
+        return fail("Nothing to change: pass bought, name and/or url.");
       }
       const { job } = await api<{ job: Job }>("PATCH", `/api/parts/${part_id}`, patch);
       const today = londonToday();

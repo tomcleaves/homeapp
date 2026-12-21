@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { Meal, MealUpdate, RecipesResponse, WeekResponse } from "@shared/types";
 import { londonToday, SLOTS } from "@shared/week";
 import type { ApiCall } from "../api";
-import { mealText, reply, responseFormat, shortDate, text, weekData, weekMarkdown } from "../format";
+import { fail, mealText, reply, responseFormat, shortDate, text, weekData, weekMarkdown } from "../format";
 
 const date = z
   .string()
@@ -65,10 +65,10 @@ Example: "Have the chicken traybake on Friday" -> find it with homeapp_list_reci
     },
     async ({ date: day, slot: s, title, recipe_id, recipe_url, response_format }) => {
       if (recipe_id !== undefined && recipe_url !== undefined) {
-        return text("Pass recipe_id or recipe_url, not both.");
+        return fail("Pass recipe_id or recipe_url, not both.");
       }
       if (title === undefined && recipe_id === undefined && recipe_url === undefined) {
-        return text("Nothing to change: pass a title, recipe_id and/or recipe_url.");
+        return fail("Nothing to change: pass a title, recipe_id and/or recipe_url.");
       }
       const update: MealUpdate = {
         ...(title !== undefined && { title }),

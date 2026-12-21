@@ -4,7 +4,7 @@ import { dueState, jobSorters } from "@shared/jobs";
 import type { Job, JobsResponse, RecipesResponse, WeekResponse } from "@shared/types";
 import { londonToday, SLOTS, weekDates } from "@shared/week";
 import type { ApiCall } from "../api";
-import { findMeal, jobData, longDate, mealText, reply, responseFormat, shortDate } from "../format";
+import { findMeal, jobData, lastHad, longDate, mealText, reply, responseFormat, shortDate } from "../format";
 
 /** Existing room names with how many open jobs each has, busiest first. */
 export function roomCounts(jobs: Job[]) {
@@ -24,7 +24,7 @@ export function registerOverviewTool(server: McpServer, api: ApiCall) {
     "homeapp_overview",
     {
       title: "Overview",
-      description: `A one-call summary of Home App: today's date, house jobs by urgency (with the most urgent), the rooms already in use, the shopping list size, this week's meal plan, and recently planned recipes.
+      description: `A one-call summary of Home App: today's date, house jobs by urgency (with the most urgent), the rooms already in use, the shopping list size, this week's meal plan, and the recipes you've had most recently.
 
 Call this first when you need context, e.g. "What's going on at home?", or before adding a job (to reuse an existing room name).`,
       inputSchema: z.strictObject({ response_format: responseFormat }),
@@ -44,9 +44,11 @@ Call this first when you need context, e.g. "What's going on at home?", or befor
       const urgent = open.filter((j) => dueState(j, today) !== "upcoming").slice(0, 5);
       const rooms = roomCounts(jobs);
       const toBuy = open.reduce((n, j) => n + j.parts.filter((p) => !p.boughtAt).length, 0);
+      // Only meals up to today count as "recent"; future plans would push them out.
       const recent = recipes
-        .filter((r) => r.uses.length)
-        .sort((a, b) => b.uses[0]!.date.localeCompare(a.uses[0]!.date))
+        .map((r) => ({ r, last: lastHad(r, today) }))
+        .filter((x) => x.last)
+        .sort((a, b) => b.last!.date.localeCompare(a.last!.date))
         .slice(0, 5);
       const days = weekDates(week.weekStart).map((date) => ({
         date,
@@ -76,7 +78,7 @@ Call this first when you need context, e.g. "What's going on at home?", or befor
         "",
         `## Recipe library: ${recipes.length} recipe${recipes.length === 1 ? "" : "s"}`,
         ...(recent.length
-          ? ["Recently planned:", ...recent.map((r) => `- **${r.displayName}** (recipe_id ${r.id}) — last ${r.uses[0]!.date}`)]
+          ? ["Recently had:", ...recent.map(({ r, last }) => `- **${r.displayName}** (recipe_id ${r.id}) — last had ${last!.date}`)]
           : []),
       ].join("\n");
 
@@ -95,7 +97,7 @@ Call this first when you need context, e.g. "What's going on at home?", or befor
         week: { week_start: week.weekStart, days, empty_slots: empty },
         recipes: {
           total: recipes.length,
-          recently_planned: recent.map((r) => ({ id: r.id, name: r.displayName, url: r.url, last_planned: r.uses[0]!.date })),
+          recently_had: recent.map(({ r, last }) => ({ id: r.id, name: r.displayName, url: r.url, last_had: last!.date })),
         },
       });
     },
