@@ -81,3 +81,7 @@ There is no linter configured. Local dev requires `cp .dev.vars.example .dev.var
 - `cf-typegen` uses `--strict-vars=false` so vars are typed as `string`, not as their current literal values.
 - pnpm only runs install scripts for `esbuild` and `workerd` (`pnpm.onlyBuiltDependencies`). Add a package there if it needs a postinstall.
 - Deployment and Access setup steps are in README.md. The D1 `database_id` in `wrangler.jsonc` is a placeholder until `wrangler d1 create homeapp` is run.
+
+## Design system
+
+Build new UI from `docs/design-system.md` (colour roles, type scale, component specs, chart rules) and the generated tokens in `docs/design-tokens.css`. Never type a hex value or a one-off pixel size in a component: use a token or a size from the spec. The tokens live in `shared/design/tokens.ts`; edit them there, then `pnpm design:build`. `test/design-tokens.test.ts` holds every colour pair to WCAG AA in light and dark. The system is not yet applied to `src/`; the spec ends with the adoption steps.
