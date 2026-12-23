@@ -265,6 +265,32 @@
 .chart-tip .row i { width: 10px; height: 10px; border-radius: 3px; display: inline-block; margin-right: 6px; }
 .view-table { font-size: 12px; }
 
+/* Chart hover and focus layer: a value shows for the pointer and for keyboard focus alike */
+.chart-svg .cg { outline: none; }
+.chart-svg .hit { fill: transparent; }
+.chart-svg .cg:hover .hit, .chart-svg .cg:focus .hit { fill: var(--muted); }
+.chart-svg .cg:focus-visible .hit { stroke: var(--ring); stroke-width: 2px; }
+.chart-svg .hit0 { fill: transparent; }
+.chart-svg .cg:focus-visible .hit0 { stroke: var(--ring); stroke-width: 2px; }
+.chart-svg .cross { stroke: var(--border); stroke-width: 1; opacity: 0; }
+.chart-svg .cg:hover .cross, .chart-svg .cg:focus .cross { opacity: 1; }
+.chart-svg .cg-tip { opacity: 0; pointer-events: none; transition: opacity 0.12s; filter: drop-shadow(0 4px 8px color-mix(in srgb, var(--foreground) 14%, transparent)); }
+.chart-svg .cg:hover .cg-tip, .chart-svg .cg:focus .cg-tip { opacity: 1; }
+.chart-svg .tip-box { fill: var(--popover); stroke: var(--border); stroke-width: 1; }
+.chart-svg .cg-tip text { fill: var(--popover-foreground); }
+.chart-svg .cg-tip text.dim { fill: var(--muted-foreground); }
+.chart-svg .val { fill: var(--foreground); font-weight: 700; }
+.chart-svg .big { font-family: "Fredoka", ui-rounded, system-ui, sans-serif; font-size: 24px; font-weight: 600; fill: var(--foreground); }
+.chart-svg .slice { transition: stroke-width 0.12s; }
+.chart-svg .cg:hover .slice, .chart-svg .cg:focus .slice { stroke-width: 32; }
+.chart-svg .slice-ring { stroke: transparent; }
+.chart-svg .cg:focus-visible .slice-ring { stroke: var(--ring); }
+.chart-svg .spark { stroke: var(--muted-foreground); }
+@media (prefers-reduced-motion: reduce) { .chart-svg .cg-tip, .chart-svg .slice { transition: none; } }
+.tbl-compact { min-width: 0; font-size: 13px; }
+.tbl-compact th, .tbl-compact td, .tbl-compact tbody th { height: 36px; padding: 0 12px; font-size: 13px; }
+.tbl-compact tfoot th, .tbl-compact tfoot td { height: 40px; font-size: 13px; }
+
 /* Layout helpers */
 .row { display: flex; align-items: center; gap: 8px; }
 .wrap { flex-wrap: wrap; }

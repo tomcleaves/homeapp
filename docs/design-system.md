@@ -107,7 +107,7 @@ Charts use the shadcn chart component (Recharts) with `--chart-1` to `--chart-5`
 - **Not colour alone.** With three or more series, add a dash pattern to the lines or direct labels at line ends. Legends sit top-left, inline.
 - **Axes and grid.** Axis labels `text-xs`, `--muted-foreground`. Horizontal gridlines only, `--border`, dashed `3 3`. No axis line on the value axis.
 - **Tooltip.** Popover style (above), a coloured square per series, values right-aligned.
-- **Money.** Chart data stays in whole pence. Format ticks and tooltips with `formatPence` from `shared/money.ts`, never by dividing by 100 in the chart.
+- **Money.** Chart data stays in whole pence. Format ticks and tooltips with `formatPence` from `shared/money.ts`, never by dividing by 100 in the chart. A value on its own reads "£12" or "£12.50"; values stacked in a column (a legend, a table) keep two decimals so they line up.
 - **Dates.** X values are `YYYY-MM-DD` strings; format them for display (short day or month names), never plot raw strings as labels.
 - **Keyboard.** Put `accessibilityLayer` on every Recharts chart; the shadcn docs describe it as adding keyboard access and screen-reader support.
 - **Accessibility.** Every chart has a text alternative: a "View as table" toggle, or a visually hidden table under the chart with the same numbers.
@@ -117,6 +117,8 @@ Charts use the shadcn chart component (Recharts) with `--chart-1` to `--chart-5`
 ## Dark mode
 
 Dark mode follows the system setting through a `.dark` class (already wired in `src/main.tsx`). The same token names get dusky navy surfaces with pastel text and brighter chart colours, so nothing in a component changes. Do not add `dark:` colour overrides to components; if a colour needs to differ, change the token. Both themes are covered by the same contrast tests.
+
+On the design canvas, each board follows the system theme and has a switch button that sets a `.dark` class on the board's `.wt` wrapper. `.wt.dark` also sets `color-scheme: dark` so native parts (scrollbars, date pickers) match; a test guards that. One viewer quirk, measured in the emulator rather than assumed: the canvas treats Escape inside any board as "leave full-window view" and a page cannot stop it, so the dialogs, menus and popovers on the boards close on Escape and also step the viewer out. The boards keep Cancel and close buttons for that reason.
 
 ## Do and don't
 

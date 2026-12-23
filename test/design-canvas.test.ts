@@ -40,6 +40,12 @@ describe("docs/canvas/components.css (the canvas's shared component classes)", (
     expect(components).toMatch(/\.tip-host:focus-within \.tip/);
   });
 
+  it("shows a chart value for keyboard focus as well as for the pointer, and does not animate for reduced motion", () => {
+    expect(components).toMatch(/\.chart-svg \.cg:hover \.cg-tip/);
+    expect(components).toMatch(/\.chart-svg \.cg:focus \.cg-tip/);
+    expect(components).toMatch(/prefers-reduced-motion[^{]*\{[^}]*\.chart-svg \.cg-tip[^{]*\{[^}]*transition:\s*none/);
+  });
+
   it("carries the same shadows as the token source (Tailwind's @theme is invisible to plain CSS)", () => {
     for (const [name, value] of Object.entries(shadows)) {
       expect(components).toContain(`--shadow-${name}: ${value};`);
