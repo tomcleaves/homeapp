@@ -65,8 +65,9 @@ export const themes: Record<ThemeName, TokenMap> = {
     "--muted-foreground": neutral[600],
     "--accent": pink[200],
     "--accent-foreground": pink[900],
-    "--warm": warning[600],
+    "--warm": warning[700], // 600 is only 3.9:1 on the card; --warm is used as text
     "--destructive": danger[700], // 600 fails 4.5:1 on its own pastel (4.3); 700 passes
+    "--destructive-foreground": "#FFFFFF",
     "--destructive-soft": danger[100],
     "--success": success[700],
     "--success-soft": success[100],
@@ -101,6 +102,7 @@ export const themes: Record<ThemeName, TokenMap> = {
     "--accent-foreground": "#FFD6E5",
     "--warm": "#FFC878",
     "--destructive": "#FF9C85",
+    "--destructive-foreground": danger[950], // white on this light coral would be 2:1
     "--destructive-soft": "#4A2119",
     "--success": "#7FD8A6",
     "--success-soft": "#1F3A2E",

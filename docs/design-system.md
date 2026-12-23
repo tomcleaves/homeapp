@@ -22,7 +22,7 @@ Pastels are for surfaces, tints and chart fills. Text, primary buttons and chart
 | Field outline | `--input` | Input, select, textarea and checkbox outlines (3:1 against the card) |
 | Focus | `--ring` | The focus indicator |
 | Warm | `--warm` | Due-soon text and medium severity |
-| Danger | `--destructive`, `--destructive-soft` | Errors, delete, high severity |
+| Danger | `--destructive`, `--destructive-foreground`, `--destructive-soft` | Errors, delete, high severity; `--destructive-foreground` is the text on a solid destructive button |
 | Success | `--success`, `--success-soft` | Done, saved, bought |
 | Warning | `--warning`, `--warning-soft` | Needs attention |
 | Info | `--info`, `--info-soft` | Neutral notices |
@@ -71,7 +71,7 @@ States for everything interactive: hover (a step softer or deeper, never a diffe
 
 | Component | Spec |
 |---|---|
-| **Button** | Pill. Variants: `default` (`bg-primary text-primary-foreground`), `secondary` (`bg-secondary text-secondary-foreground`), `outline` (`bg-card border-input`), `ghost` (hover `bg-secondary`), `destructive` (`bg-destructive text-white`), `link`. Sizes: `sm` `h-9 px-4`, `default` `h-11 px-6`, `lg` `h-12 px-8`; icon buttons `size-9`, `size-11`. These replace the `h-7` and `h-8` overrides. Icons `size-4`, `gap-2`. |
+| **Button** | Pill. Variants: `default` (`bg-primary text-primary-foreground`), `secondary` (`bg-secondary text-secondary-foreground`), `outline` (`bg-card border-input`), `ghost` (hover `bg-secondary`), `destructive` (`bg-destructive text-destructive-foreground`), `link`. Sizes: `sm` `h-9 px-4`, `default` `h-11 px-6`, `lg` `h-12 px-8`; icon buttons `size-9`, `size-11`. These replace the `h-7` and `h-8` overrides. Icons `size-4`, `gap-2`. |
 | **Input, Textarea** | `rounded-lg`, `border border-input bg-card`, `h-11 px-3.5` (textarea `min-h-20 p-3.5`), `text-sm`, placeholder `text-muted-foreground`. Error: `border-destructive` plus a `text-xs text-destructive` message below. A money field has a `£` prefix inside; the value is typed in pounds and stored in pence. |
 | **Select** (native) | Same box as Input, with a chevron icon on the right. |
 | **Checkbox** | `size-6 rounded-full border border-input`; checked: `bg-primary` with a white tick. Label to its right, whole row clickable. |

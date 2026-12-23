@@ -42,6 +42,7 @@ describe.each(THEMES)("%s theme", (theme) => {
       ["--muted-foreground", "--background"],
       ["--muted-foreground", "--card"],
       ["--muted-foreground", "--muted"],
+      ["--destructive-foreground", "--destructive"],
     ];
     for (const [fg, bg] of pairs) {
       expect(contrastRatio(c(fg), c(bg)), `${fg} on ${bg}`).toBeGreaterThanOrEqual(4.5);
@@ -54,6 +55,11 @@ describe.each(THEMES)("%s theme", (theme) => {
       expect(contrastRatio(c(deep), c("--background")), `${deep} on background`).toBeGreaterThanOrEqual(4.5);
       expect(contrastRatio(c(deep), c("--card")), `${deep} on card`).toBeGreaterThanOrEqual(4.5);
     }
+  });
+
+  it("--warm (used as text for due-soon dates) reads on the page and the card", () => {
+    expect(contrastRatio(c("--warm"), c("--background"))).toBeGreaterThanOrEqual(4.5);
+    expect(contrastRatio(c("--warm"), c("--card"))).toBeGreaterThanOrEqual(4.5);
   });
 
   it("the focus ring is visible on every surface", () => {
