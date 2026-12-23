@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import components from "../docs/canvas/components.css?raw";
+import tokensCss from "../docs/design-tokens.css?raw";
+import { shadows } from "@shared/design/tokens";
+
+const declaredIn = (css: string) => new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]!));
+
+describe("docs/canvas/components.css (the canvas's shared component classes)", () => {
+  it("uses tokens only: no hex colours", () => {
+    expect(components.match(/#[0-9a-fA-F]{3,8}\b/g) ?? []).toEqual([]);
+  });
+
+  it("only reads custom properties that exist in the tokens or in itself", () => {
+    const known = new Set([...declaredIn(tokensCss), ...declaredIn(components)]);
+    const used = [...new Set([...components.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]!))];
+    expect(used.length).toBeGreaterThan(15);
+    expect(used.filter((name) => !known.has(name))).toEqual([]);
+  });
+
+  it("carries the same shadows as the token source (Tailwind's @theme is invisible to plain CSS)", () => {
+    for (const [name, value] of Object.entries(shadows)) {
+      expect(components).toContain(`--shadow-${name}: ${value};`);
+    }
+  });
+});
