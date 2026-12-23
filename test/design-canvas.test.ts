@@ -26,6 +26,11 @@ describe("docs/canvas/components.css (the canvas's shared component classes)", (
     for (const [name, value] of radii) expect(components).toContain(`${name}: ${value};`);
   });
 
+  it("tells the browser which theme an artboard is in, so native scrollbars and form controls follow it", () => {
+    expect(components).toMatch(/\.wt\s*\{[^}]*color-scheme:\s*light/);
+    expect(components).toMatch(/\.wt\.dark\s*\{[^}]*color-scheme:\s*dark/);
+  });
+
   it("carries the same shadows as the token source (Tailwind's @theme is invisible to plain CSS)", () => {
     for (const [name, value] of Object.entries(shadows)) {
       expect(components).toContain(`--shadow-${name}: ${value};`);

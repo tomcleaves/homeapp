@@ -16,7 +16,8 @@
   --shadow-lg: 0 12px 28px -6px rgb(47 111 181 / 0.18);
 }
 
-.wt { font-family: "Nunito", ui-sans-serif, system-ui, sans-serif; color: var(--foreground); background: var(--background); font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; }
+.wt { font-family: "Nunito", ui-sans-serif, system-ui, sans-serif; color: var(--foreground); background: var(--background); font-size: 14px; line-height: 1.6; -webkit-font-smoothing: antialiased; color-scheme: light; }
+.wt.dark { color-scheme: dark; }
 /* Resets sit in :where() so they have no specificity and every component class below wins over them. */
 :where(.wt), :where(.wt) *, :where(.wt) *::before, :where(.wt) *::after { box-sizing: border-box; }
 :where(.wt) h1, :where(.wt) h2, :where(.wt) h3, :where(.wt) h4, :where(.wt) p, :where(.wt) ul, :where(.wt) ol, :where(.wt) figure { margin: 0; padding: 0; }
@@ -148,11 +149,28 @@
 .tbl tbody th, .tbl tbody td { border-bottom: 1px solid var(--border); }
 .tbl tbody tr:last-child th, .tbl tbody tr:last-child td { border-bottom: 0; }
 .tbl tbody tr:hover th, .tbl tbody tr:hover td { background: var(--muted); }
-.tbl tbody tr.is-selected td { background: var(--secondary); color: var(--secondary-foreground); }
+.tbl tbody tr.is-selected th, .tbl tbody tr.is-selected td { background: var(--secondary); color: var(--secondary-foreground); }
+.tbl tfoot th, .tbl tfoot td { background: var(--muted); color: var(--card-foreground); font-size: 14px; font-weight: 700; text-align: left; padding: 0 16px; height: 48px; border-top: 1px solid var(--border); }
+.tbl tfoot .num { text-align: right; }
 .tbl .num { text-align: right; font-weight: 700; }
 .tbl th.num { text-align: right; }
 .th-btn { display: inline-flex; align-items: center; gap: 4px; background: none; border: 0; padding: 0; font: inherit; color: inherit; cursor: pointer; border-radius: 4px; }
 .th-btn:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.th-btn .sort { opacity: 0.4; transition: transform 0.15s; }
+.th-btn .sort-desc, .th-btn .sort-asc { opacity: 1; }
+.th-btn .sort-asc { transform: rotate(180deg); }
+
+/* List rows: a card holding rows (jobs, library). Titles wrap; nothing may overflow. */
+.list { background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-sm); overflow: hidden; }
+.lr { display: flex; align-items: flex-start; gap: 12px; padding: 12px 16px; min-height: 64px; border-bottom: 1px solid var(--border); }
+.lr:last-child { border-bottom: 0; }
+.lr:hover { background: var(--muted); }
+.lr-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.lr-title { font-weight: 700; font-size: 16px; line-height: 1.35; overflow-wrap: anywhere; }
+.lr-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 12px; }
+.lr-end { display: flex; align-items: center; gap: 4px; flex: none; }
+.lr-meta .chip { white-space: nowrap; }
+.tbl tbody tr:hover .badge-low, .lr:hover .badge-low { background: var(--card); }
 
 /* Calendar */
 .cal { width: 340px; }
