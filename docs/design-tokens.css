@@ -1,0 +1,119 @@
+/* Generated from shared/design/tokens.ts by `pnpm design:build`. Do not edit by hand. */
+
+:root {
+  --radius: 0.75rem;
+  --background: #F7F8FC;
+  --foreground: #24243C;
+  --card: #FFFFFF;
+  --card-foreground: #24243C;
+  --popover: #FFFFFF;
+  --popover-foreground: #24243C;
+  --primary: #2F6FB5;
+  --primary-foreground: #FFFFFF;
+  --secondary: #BFE0FF;
+  --secondary-foreground: #1A3A5F;
+  --muted: #EFF0F8;
+  --muted-foreground: #5E5E7B;
+  --accent: #FFCADB;
+  --accent-foreground: #66213D;
+  --warm: #B87010;
+  --destructive: #9E3220;
+  --destructive-soft: #FFE3DC;
+  --success: #1D6E48;
+  --success-soft: #DDF5E8;
+  --warning: #8E560F;
+  --warning-soft: #FFEFD2;
+  --info: #265A94;
+  --info-soft: #E3F1FF;
+  --border: #E2E3F0;
+  --input: #8C8CA6;
+  --ring: #2F6FB5;
+  --chart-1: #2765A4;
+  --chart-2: #D24172;
+  --chart-3: #193B69;
+  --chart-4: #409C8D;
+  --chart-5: #7D336A;
+}
+
+.dark {
+  --background: #15162B;
+  --foreground: #ECECF7;
+  --card: #1D1E38;
+  --card-foreground: #ECECF7;
+  --popover: #1D1E38;
+  --popover-foreground: #ECECF7;
+  --primary: #8EC5FF;
+  --primary-foreground: #10253F;
+  --secondary: #2A3A5E;
+  --secondary-foreground: #DCEBFF;
+  --muted: #25264A;
+  --muted-foreground: #A9AACB;
+  --accent: #4A2340;
+  --accent-foreground: #FFD6E5;
+  --warm: #FFC878;
+  --destructive: #FF9C85;
+  --destructive-soft: #4A2119;
+  --success: #7FD8A6;
+  --success-soft: #1F3A2E;
+  --warning: #FFC878;
+  --warning-soft: #3F2E12;
+  --info: #8EC5FF;
+  --info-soft: #1F3354;
+  --border: #2F3052;
+  --input: #7479A0;
+  --ring: #8EC5FF;
+  --chart-1: #257AC5;
+  --chart-2: #DB668D;
+  --chart-3: #5AAAE4;
+  --chart-4: #D6ABE5;
+  --chart-5: #A9DCCF;
+}
+
+@theme inline {
+  --font-sans: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-heading: "Fredoka Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-heading);
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-card: 1rem;
+  --radius-pill: 9999px;
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-warm: var(--warm);
+  --color-destructive: var(--destructive);
+  --color-destructive-soft: var(--destructive-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-info: var(--info);
+  --color-info-soft: var(--info-soft);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+}
+
+@theme {
+  --shadow-sm: 0 1px 2px 0 rgb(47 111 181 / 0.08);
+  --shadow-md: 0 4px 12px -2px rgb(47 111 181 / 0.12);
+  --shadow-lg: 0 12px 28px -6px rgb(47 111 181 / 0.18);
+}

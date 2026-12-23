@@ -9,6 +9,7 @@
     "deploy": "npm run build && wrangler deploy",
     "typecheck": "tsc -b",
     "test": "vitest run",
+    "design:build": "node scripts/build-design-css.ts",
     "cf-typegen": "wrangler types --strict-vars=false worker/worker-configuration.d.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate:local": "wrangler d1 migrations apply homeapp --local",
