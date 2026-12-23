@@ -186,6 +186,41 @@
 .cal-day.has-items::after { content: ""; position: absolute; bottom: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
 .cal-day.is-selected.has-items::after { background: var(--primary-foreground); }
 
+/* Large month view: each cell shows up to three one-line items, then "+N more". Edge lines are classes, not :nth-child, so a wrapper element can never shift them. */
+.mcal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-sm); overflow: clip; }
+.mcal-dow { height: 40px; display: grid; place-items: center; background: var(--muted); color: var(--muted-foreground); font-size: 12px; font-weight: 700; border-bottom: 1px solid var(--border); border-right: 1px solid var(--border); }
+.mcal-dow.last-col { border-right: 0; }
+.mcell { display: flex; flex-direction: column; align-items: stretch; gap: 4px; min-width: 0; min-height: 112px; padding: 8px; background: transparent; border: 0; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.mcell.last-col { border-right: 0; }
+.mcell.last-row { border-bottom: 0; }
+.mcell.is-out { background: var(--muted); }
+.mcell:hover { background: var(--secondary); }
+.mcell:focus-visible { outline: 2px solid var(--ring); outline-offset: -2px; }
+.mcell-n { width: 28px; height: 28px; flex: none; border-radius: var(--radius-pill); display: grid; place-items: center; font-size: 14px; font-weight: 700; }
+.mcell.is-out .mcell-n { color: var(--muted-foreground); font-weight: 600; }
+.mcell.is-today .mcell-n { background: var(--accent); color: var(--accent-foreground); }
+.mcell.is-selected .mcell-n { background: var(--primary); color: var(--primary-foreground); }
+.mi { display: flex; align-items: center; gap: 4px; min-width: 0; font-size: 12px; line-height: 1.4; }
+.mi.is-empty { display: none; }
+.mi-k { flex: none; width: 14px; font-weight: 800; color: var(--muted-foreground); }
+.mi-t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mi-more { font-size: 12px; font-weight: 700; color: var(--primary); }
+.mi-more.is-empty { display: none; }
+
+/* Week strip (the planner's week view) */
+.wk { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.wk-day { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 2px; min-height: 64px; padding: 6px 0; border: 0; border-radius: var(--radius-lg); background: transparent; font: inherit; color: var(--foreground); cursor: pointer; }
+.wk-day:hover { background: var(--secondary); }
+.wk-day:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.wk-dow { font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+.wk-n { width: 32px; height: 32px; border-radius: var(--radius-pill); display: grid; place-items: center; font-size: 16px; font-weight: 700; }
+.wk-day.is-today .wk-n { background: var(--accent); color: var(--accent-foreground); }
+.wk-day.is-selected .wk-n { background: var(--primary); color: var(--primary-foreground); }
+.wk-day.has-items::after { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
+
+/* Popover holding a calendar (date picker) */
+.pop { background: var(--popover); color: var(--popover-foreground); border: 1px solid var(--border); border-radius: var(--radius-card); box-shadow: var(--shadow-md); padding: 12px; }
+
 /* Overlays */
 .dialog { background: var(--popover); color: var(--popover-foreground); border-radius: var(--radius-card); box-shadow: var(--shadow-lg); border: 1px solid var(--border); padding: 24px; width: 100%; max-width: 448px; display: flex; flex-direction: column; gap: 16px; }
 .scrim { background: color-mix(in srgb, var(--foreground) 30%, transparent); border-radius: var(--radius-card); padding: 32px; display: grid; place-items: center; }
