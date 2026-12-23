@@ -116,8 +116,8 @@ export const themes: Record<ThemeName, TokenMap> = {
     "--chart-1": "#257AC5",
     "--chart-2": "#DB668D",
     "--chart-3": "#5AAAE4",
-    "--chart-4": "#D6ABE5",
-    "--chart-5": "#A9DCCF",
+    "--chart-4": "#A9DCCF",
+    "--chart-5": "#D6ABE5",
   },
 };
 

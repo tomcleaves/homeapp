@@ -102,13 +102,14 @@ Command palette, wizards, avatars and organisation switchers are not part of thi
 
 Charts use the shadcn chart component (Recharts) with `--chart-1` to `--chart-5` as `var(--chart-1)` in the chart config (Recharts v3: never `hsl(var(--chart-1))`). `ChartContainer` needs a height, `min-h-*` or `aspect-*`. The canvas draws each chart as static SVG to the same spec.
 
-- **Series order.** Use `--chart-1` first, then 2, 3 and so on. The five colours are held at least 8 apart in lightness and 3:1 against the card, so they separate for colour-blind viewers. Never exceed five series; group the rest as "Other".
-- **Marks.** Lines 2px, round caps and joins, with a 4px dot on each point. Bars have `rx` 6 at the top and 4px between them. Areas are the series colour at 25% opacity under the line.
+- **Series order.** Use `--chart-1` first, then 2, 3 and so on. The five colours are 3:1 against the card, at least 8 apart in lightness, and neighbouring series are at least 8 apart under simulated protanopia and deuteranopia (`cvdDistance` in `shared/design/contrast.ts`, tested in both themes). That is why dark mode runs blue, pink, sky, mint, lilac: lilac next to sky blue measured 4.5 for protanopia. Never exceed five series; group the rest as "Other".
+- **Marks.** Lines 2px, round caps and joins, with a 4px dot on each point. Bars have `rx` 6 at the top, are at most 24px thick, and sit 4px apart when they touch. Areas are the series colour at 25% opacity under the line.
 - **Not colour alone.** With three or more series, add a dash pattern to the lines or direct labels at line ends. Legends sit top-left, inline.
 - **Axes and grid.** Axis labels `text-xs`, `--muted-foreground`. Horizontal gridlines only, `--border`, dashed `3 3`. No axis line on the value axis.
 - **Tooltip.** Popover style (above), a coloured square per series, values right-aligned.
 - **Money.** Chart data stays in whole pence. Format ticks and tooltips with `formatPence` from `shared/money.ts`, never by dividing by 100 in the chart.
 - **Dates.** X values are `YYYY-MM-DD` strings; format them for display (short day or month names), never plot raw strings as labels.
+- **Keyboard.** Put `accessibilityLayer` on every Recharts chart; the shadcn docs describe it as adding keyboard access and screen-reader support.
 - **Accessibility.** Every chart has a text alternative: a "View as table" toggle, or a visually hidden table under the chart with the same numbers.
 - **Empty and odd data.** No data: an empty state with a line saying what will appear and when. One point: draw the dot and its label, no line or area. A donut with a zero total: draw one `--muted` ring with "Nothing yet" in the centre, never divide by the total. Estimate vs actual with no estimate: show the actual bar alone and the text "No estimate".
 - **Donut.** Slices separated by a 2px gap in the card colour, the total in the centre in Fredoka.

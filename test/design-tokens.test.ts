@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { contrastRatio, lightness } from "@shared/design/contrast";
+import { contrastRatio, cvdDistance, lightness } from "@shared/design/contrast";
 import { ramps, themes, type ThemeName } from "@shared/design/tokens";
 
 const THEMES: ThemeName[] = ["light", "dark"];
@@ -75,6 +75,14 @@ describe.each(THEMES)("%s theme", (theme) => {
   it("chart series are visible on the card", () => {
     for (let i = 1; i <= 5; i++) {
       expect(contrastRatio(c(`--chart-${i}`), c("--card")), `--chart-${i}`).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it("neighbouring chart series stay apart for protanopia and deuteranopia (distance >= 8)", () => {
+    for (let i = 1; i < 5; i++) {
+      for (const kind of ["protan", "deutan"] as const) {
+        expect(cvdDistance(c(`--chart-${i}`), c(`--chart-${i + 1}`), kind), `--chart-${i} vs --chart-${i + 1} (${kind})`).toBeGreaterThanOrEqual(8);
+      }
     }
   });
 
