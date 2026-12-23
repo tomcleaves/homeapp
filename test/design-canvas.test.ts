@@ -31,6 +31,15 @@ describe("docs/canvas/components.css (the canvas's shared component classes)", (
     expect(components).toMatch(/\.wt\.dark\s*\{[^}]*color-scheme:\s*dark/);
   });
 
+  it("lets the hidden attribute win over component display rules, which the toast action and icons rely on", () => {
+    expect(components).toMatch(/\.wt \[hidden\]\s*\{[^}]*display:\s*none\s*!important/);
+  });
+
+  it("shows a tooltip for keyboard focus as well as for the pointer", () => {
+    expect(components).toMatch(/\.tip-host:hover \.tip/);
+    expect(components).toMatch(/\.tip-host:focus-within \.tip/);
+  });
+
   it("carries the same shadows as the token source (Tailwind's @theme is invisible to plain CSS)", () => {
     for (const [name, value] of Object.entries(shadows)) {
       expect(components).toContain(`--shadow-${name}: ${value};`);
