@@ -4,6 +4,9 @@ import tokensCss from "../docs/design-tokens.css?raw";
 import { shadows } from "@shared/design/tokens";
 
 const declaredIn = (css: string) => new Set([...css.matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]!));
+// Tailwind's @theme blocks are invisible to plain CSS: a browser drops the whole at-rule, so what they declare is not a custom property there.
+const themeBlocks = (css: string) => [...css.matchAll(/@theme[^{]*\{([^}]*)\}/g)].map((m) => m[1]!);
+const outsideTheme = (css: string) => css.replace(/@theme[^{]*\{[^}]*\}/g, "");
 
 describe("docs/canvas/components.css (the canvas's shared component classes)", () => {
   it("uses tokens only: no hex colours", () => {
@@ -11,10 +14,16 @@ describe("docs/canvas/components.css (the canvas's shared component classes)", (
   });
 
   it("only reads custom properties that exist in the tokens or in itself", () => {
-    const known = new Set([...declaredIn(tokensCss), ...declaredIn(components)]);
+    const known = new Set([...declaredIn(outsideTheme(tokensCss)), ...declaredIn(components)]);
     const used = [...new Set([...components.matchAll(/var\((--[a-z0-9-]+)/g)].map((m) => m[1]!))];
     expect(used.length).toBeGreaterThan(15);
     expect(used.filter((name) => !known.has(name))).toEqual([]);
+  });
+
+  it("carries the same radii as the tokens' @theme block, which a browser cannot see", () => {
+    const radii = themeBlocks(tokensCss).flatMap((block) => [...block.matchAll(/(--radius-[a-z]+):\s*([^;]+);/g)].map((m) => [m[1]!, m[2]!.trim()] as const));
+    expect(radii.length).toBeGreaterThanOrEqual(6);
+    for (const [name, value] of radii) expect(components).toContain(`${name}: ${value};`);
   });
 
   it("carries the same shadows as the token source (Tailwind's @theme is invisible to plain CSS)", () => {

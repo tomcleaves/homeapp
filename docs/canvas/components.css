@@ -2,9 +2,15 @@
  * Shared component classes for the design-system canvas (the "vision" page). Canvas only: the app builds
  * the same components with Tailwind classes, following docs/design-system.md. Colours come from the
  * tokens (docs/design-tokens.css, linked first); this file may not contain a hex value.
- * Tailwind's @theme is invisible to plain CSS, so the shadows are repeated here (a test keeps them in sync).
+ * Tailwind's @theme is invisible to plain CSS, so the radii and shadows are repeated here (a test keeps them in sync).
  */
 :root {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-card: 1rem;
+  --radius-pill: 9999px;
   --shadow-sm: 0 1px 2px 0 rgb(47 111 181 / 0.08);
   --shadow-md: 0 4px 12px -2px rgb(47 111 181 / 0.12);
   --shadow-lg: 0 12px 28px -6px rgb(47 111 181 / 0.18);
