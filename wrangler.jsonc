@@ -5,11 +5,11 @@
   "compatibility_date": "2026-10-20",
   "observability": { "enabled": true },
 
-  // The React app is served as static assets. Anything under /api/* goes to the
+  // The React app is served as static assets. /api/* and /mcp (the MCP server) go to the
   // Worker first; every other unknown path falls back to index.html (SPA routing).
   "assets": {
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/api/*"]
+    "run_worker_first": ["/api/*", "/mcp"]
   },
 
   "d1_databases": [
@@ -22,10 +22,11 @@
   ],
 
   // Cloudflare Access settings. Both are public identifiers, not secrets.
+  // ACCESS_AUD is comma-separated: the app's AUD tag, then the /mcp app's.
   // Left empty, the API refuses every request outside local dev (fails closed).
   "vars": {
     "ACCESS_TEAM_DOMAIN": "ancient-breeze-dbcb.cloudflareaccess.com",
-    "ACCESS_AUD": "be9053a008a3f25c50668caf512f7848d6d359178ad27b05873396d39fce2818"
+    "ACCESS_AUD": "be9053a008a3f25c50668caf512f7848d6d359178ad27b05873396d39fce2818,28dfaac0f1e72790b5634b6ffa7a6a0841d46c4b6140c0697bc34db9ed2c4b3b"
   }
   // Who may sign in is decided entirely by the Access policy in Cloudflare.
   // (The optional ALLOWED_EMAILS secret is deliberately not set.)

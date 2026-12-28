@@ -28,7 +28,7 @@ export default function App() {
       <header className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div>
           <h1 className="font-serif text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-            The Weekly Table
+            Home App
           </h1>
           <p className="mt-1 text-[13px] text-muted-foreground">
             Meals, recipes and house jobs, shared between the two of you.
