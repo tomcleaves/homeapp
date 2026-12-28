@@ -26,6 +26,12 @@ pnpm db:migrate:remote        # apply migrations to the deployed D1
 
 There is no linter configured. Local dev requires `cp .dev.vars.example .dev.vars`.
 
+## Deployment
+
+The live app is at `homeapp.thomascleaves.online`. Cloudflare Workers Builds is connected to this repo, so **every push to `main` deploys to production**.
+- The build command (`pnpm test && pnpm run build`) is set in the Cloudflare dashboard, not in this repo. A failing test stops the deploy.
+- Migrations are **not** applied automatically. If a change adds a file to `migrations/`, say so in the PR: `pnpm db:migrate:remote` has to be run before merging, and the migration must be safe for the version that's still live.
+
 ## Architecture
 
 **One Worker serves everything.** `wrangler.jsonc` sets `assets.run_worker_first: ["/api/*", "/mcp"]`, so only those reach the Hono app in `worker/index.ts`; every other path is the built React app from Workers static assets, with SPA fallback to `index.html`. The `@cloudflare/vite-plugin` runs both in one `vite` dev server.
@@ -37,13 +43,16 @@ There is no linter configured. Local dev requires `cp .dev.vars.example .dev.var
 - Tools never touch the DB directly: `worker/mcp/api.ts` calls the `/api` routes in-process (`api.fetch`), forwarding the caller's JWT/cookie, so all validation and business rules apply. Add a route first, then a tool on top of it.
 - Tool arguments use pounds (`estimate_gbp`), converted to pence at the edge (`toPence` in `worker/mcp/format.ts`). `today` for recurring jobs comes from `londonToday()` in `shared/week.ts`, since there's no browser.
 - Helpers used by both the UI and the tools live in `shared/` (`search.ts`, `jobs.ts`). `src/lib/jobs.ts` re-exports the job ones.
+- Report bad calls (conflicting arguments, nothing to change, unknown id) with `fail()` from `worker/mcp/format.ts`, not `text()`, or the agent takes them for success.
+- When renaming a tool or its arguments, update the names written inside `worker/mcp/prompts.ts` and `instructions()` too. The tests don't check them.
 - Tests in `test/mcp.test.ts` POST JSON-RPC to `/mcp` as the dev user; the 2026-07-28 revision also needs `mcp-method` and envelope `_meta` keys.
 
 **Auth is Cloudflare Access, verified again in the Worker** (`worker/auth.ts`, `requireUser` middleware on all `/api/*`):
 - In production, Access fronts the hostname and adds a JWT (`Cf-Access-Jwt-Assertion` header or `CF_Authorization` cookie). The Worker verifies signature, issuer (`https://<ACCESS_TEAM_DOMAIN>`) and audience (any AUD in the comma-separated `ACCESS_AUD`) with `jose`.
-- If `ACCESS_TEAM_DOMAIN`/`ACCESS_AUD` are empty, the API returns 503 for every request (fail closed). They are empty in the committed `wrangler.jsonc` until Access is set up.
+- If `ACCESS_TEAM_DOMAIN`/`ACCESS_AUD` are empty, the API returns 503 for every request (fail closed). Both are set in the committed `wrangler.jsonc`; they are public identifiers, not secrets.
 - `DEV_AUTH_EMAIL` (from `.dev.vars`) bypasses Access **only when the request hostname is localhost**. Keep that hostname check.
-- Optional `ALLOWED_EMAILS` secret (comma-separated) is a second allow-list.
+- A token from either Access app is accepted on both `/api/*` and `/mcp`, so keep the two apps' Allow policies identical: an email allowed on one can reach both.
+- `ALLOWED_EMAILS` (comma-separated secret) is an optional second allow-list. It is deliberately not set: the Access policies alone decide who gets in. Don't turn it on unasked.
 - Every authenticated request upserts the email into `users`, because `meals.updated_by` is a foreign key to it.
 - `resolveEmail` takes an injectable key-set function so tests can sign tokens with a local key pair.
 
@@ -79,7 +88,7 @@ There is no linter configured. Local dev requires `cp .dev.vars.example .dev.var
 - An expired Access session shows up as a redirect or non-JSON response. `api.ts` turns that into `SignedOutError`, and the UI offers a reload.
 
 **UI**:
-- shadcn/ui (new-york) in `src/components/ui`. App-level pieces shared by pages are `Segmented` (radio-group buttons), `NativeSelect`, and `Notice`/`LoadError`. Styling uses Tailwind v4, Tailwind v4 configured in CSS: `src/index.css` maps the app's palette onto shadcn tokens and adds a custom `warm` colour. There is no `tailwind.config`.
+- shadcn/ui (new-york) in `src/components/ui`. App-level pieces shared by pages are `Segmented` (radio-group buttons), `NativeSelect`, and `Notice`/`LoadError`. Styling uses Tailwind v4, configured in CSS: `src/index.css` maps the app's palette onto shadcn tokens and adds a custom `warm` colour. There is no `tailwind.config`.
 - Dark mode follows the system setting via a `.dark` class toggled in `src/main.tsx`.
 - The shadcn registry may be blocked in cloud sandboxes. If `pnpm dlx shadcn add` fails, write the component from shadcn's source by hand.
 
@@ -89,4 +98,4 @@ There is no linter configured. Local dev requires `cp .dev.vars.example .dev.var
 - `compatibility_date` in `wrangler.jsonc` must not be newer than the date the test plugin's bundled `workerd` supports, or the test runtime fails to start.
 - `cf-typegen` uses `--strict-vars=false` so vars are typed as `string`, not as their current literal values.
 - pnpm only runs install scripts for `esbuild` and `workerd` (`pnpm.onlyBuiltDependencies`). Add a package there if it needs a postinstall.
-- Deployment and Access setup steps are in README.md. The D1 `database_id` in `wrangler.jsonc` is a placeholder until `wrangler d1 create homeapp` is run.
+- First-time deployment and Access setup steps are in README.md.
