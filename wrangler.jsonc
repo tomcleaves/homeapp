@@ -26,7 +26,7 @@
   // Left empty, the API refuses every request outside local dev (fails closed).
   "vars": {
     "ACCESS_TEAM_DOMAIN": "ancient-breeze-dbcb.cloudflareaccess.com",
-    "ACCESS_AUD": "be9053a008a3f25c50668caf512f7848d6d359178ad27b05873396d39fce2818"
+    "ACCESS_AUD": "be9053a008a3f25c50668caf512f7848d6d359178ad27b05873396d39fce2818,28dfaac0f1e72790b5634b6ffa7a6a0841d46c4b6140c0697bc34db9ed2c4b3b"
   }
   // Who may sign in is decided entirely by the Access policy in Cloudflare.
   // (The optional ALLOWED_EMAILS secret is deliberately not set.)
