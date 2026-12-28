@@ -135,3 +135,17 @@ export const shadows = {
   md: "0 4px 12px -2px rgb(47 111 181 / 0.12)",
   lg: "0 12px 28px -6px rgb(47 111 181 / 0.18)",
 } as const;
+
+/**
+ * Motion. `icon` is the length of a whole icon gesture (the hammer's two taps); the rest are for things that
+ * appear, move or change state. `soft` settles without overshoot; `spring` overshoots a little and is for small
+ * things only (ticks, icons, badges). Written to `:root`, not `@theme`, so plain CSS can read them.
+ */
+export const motion = {
+  "duration-fast": "120ms",
+  "duration-base": "200ms",
+  "duration-slow": "320ms",
+  "duration-icon": "600ms",
+  "ease-soft": "cubic-bezier(0.22, 1, 0.36, 1)",
+  "ease-spring": "cubic-bezier(0.34, 1.56, 0.64, 1)",
+} as const;

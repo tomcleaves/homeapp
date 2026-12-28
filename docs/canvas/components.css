@@ -42,7 +42,8 @@
 .muted { color: var(--muted-foreground); }
 
 /* Buttons */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 24px; border-radius: var(--radius-pill); border: 1px solid transparent; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; text-decoration: none; background: transparent; transition: filter 0.15s, background-color 0.15s; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 24px; border-radius: var(--radius-pill); border: 1px solid transparent; font-size: 14px; font-weight: 700; line-height: 1; white-space: nowrap; cursor: pointer; text-decoration: none; background: transparent; transition: filter var(--motion-duration-base), background-color var(--motion-duration-base), transform var(--motion-duration-fast) var(--motion-ease-soft); }
+.btn:active { transform: scale(0.96); }
 .btn-sm { height: 36px; padding: 0 16px; }
 .btn-lg { height: 48px; padding: 0 32px; font-size: 15px; }
 .btn-icon { width: 44px; padding: 0; }
@@ -84,17 +85,19 @@
 /* Checkbox, radio, switch */
 .check { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; font-size: 14px; position: relative; }
 .check input { position: absolute; opacity: 0; width: 24px; height: 24px; margin: 0; cursor: pointer; }
-.check-box { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--input); background: var(--card); flex: none; display: inline-grid; place-items: center; }
+.check-box { width: 24px; height: 24px; border-radius: 50%; border: 1px solid var(--input); background: var(--card); flex: none; display: inline-grid; place-items: center; transition: background-color var(--motion-duration-base), border-color var(--motion-duration-base); }
 .check input:checked + .check-box { background: var(--primary); border-color: var(--primary); }
-.check input:checked + .check-box::after { content: ""; width: 6px; height: 11px; border: solid var(--primary-foreground); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg); }
+/* The tick is always there, scaled to nothing, so ticking is a transition: boxes already ticked stay still on load. */
+.check-box::after { content: ""; width: 6px; height: 11px; border: solid var(--primary-foreground); border-width: 0 2.5px 2.5px 0; transform: translateY(-1px) rotate(45deg) scale(0); transition: transform var(--motion-duration-slow) var(--motion-ease-spring); }
+.check input:checked + .check-box::after { transform: translateY(-1px) rotate(45deg) scale(1); }
 .check input:focus-visible + .check-box { outline: 2px solid var(--ring); outline-offset: 2px; }
 .check input:disabled + .check-box { opacity: 0.5; }
-.check.radio .check-box { }
-.check.radio input:checked + .check-box::after { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--primary-foreground); transform: none; }
+.check.radio .check-box::after { width: 10px; height: 10px; border: 0; border-radius: 50%; background: var(--primary-foreground); transform: scale(0); }
+.check.radio input:checked + .check-box::after { transform: scale(1); }
 .switch { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; position: relative; cursor: pointer; }
 .switch input { position: absolute; opacity: 0; width: 48px; height: 28px; margin: 0; cursor: pointer; }
-.switch-track { width: 48px; height: 28px; border-radius: 9999px; background: var(--muted); border: 1px solid var(--input); position: relative; flex: none; transition: background-color 0.15s; }
-.switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 1px solid var(--input); transition: transform 0.15s; }
+.switch-track { width: 48px; height: 28px; border-radius: 9999px; background: var(--muted); border: 1px solid var(--input); position: relative; flex: none; transition: background-color var(--motion-duration-base); }
+.switch-track::after { content: ""; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); border: 1px solid var(--input); transition: transform var(--motion-duration-base) var(--motion-ease-soft); }
 .switch input:checked + .switch-track { background: var(--primary); border-color: var(--primary); }
 .switch input:checked + .switch-track::after { transform: translateX(20px); border-color: var(--primary-foreground); }
 .switch input:focus-visible + .switch-track { outline: 2px solid var(--ring); outline-offset: 2px; }
@@ -107,7 +110,7 @@
 .seg button[data-tone="high"][aria-checked="true"] { background: var(--destructive-soft); color: var(--destructive); }
 .seg button[data-tone="med"][aria-checked="true"] { background: var(--warning-soft); color: var(--warning); }
 .nav-tabs { display: flex; gap: 4px; padding: 4px; border-radius: var(--radius-pill); background: var(--card); border: 1px solid var(--border); box-shadow: var(--shadow-sm); }
-.nav-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: var(--radius-pill); font-size: 14px; font-weight: 700; color: var(--muted-foreground); text-decoration: none; }
+.nav-tab { flex: 1; transition: background-color var(--motion-duration-base), color var(--motion-duration-base); display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: var(--radius-pill); font-size: 14px; font-weight: 700; color: var(--muted-foreground); text-decoration: none; }
 .nav-tab:hover { background: var(--secondary); color: var(--secondary-foreground); }
 .nav-tab[aria-current="page"] { background: var(--primary); color: var(--primary-foreground); }
 
@@ -139,7 +142,11 @@
 .empty-tile.is-blue { background: var(--secondary); color: var(--secondary-foreground); }
 .skel { background: var(--muted); border-radius: var(--radius-lg); animation: wt-pulse 1.6s ease-in-out infinite; }
 @keyframes wt-pulse { 50% { opacity: 0.55; } }
-@media (prefers-reduced-motion: reduce) { .skel, .btn .spinner { animation: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .skel, .btn .spinner { animation: none; }
+  .btn, .check-box, .check-box::after, .switch-track, .switch-track::after, .nav-tab { transition: none; }
+  .btn:active { transform: none; }
+}
 
 /* Table */
 .tbl-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--card); box-shadow: var(--shadow-sm); }
@@ -290,6 +297,20 @@
 .tbl-compact { min-width: 0; font-size: 13px; }
 .tbl-compact th, .tbl-compact td, .tbl-compact tbody th { height: 36px; padding: 0 12px; font-size: 13px; }
 .tbl-compact tfoot th, .tbl-compact tfoot td { height: 40px; font-size: 13px; }
+
+/* mo-slide (docs/design-motion.css) draws the selected pill, so the option itself has no fill of its own */
+.nav-tabs.mo-slide { background: var(--card); }
+.nav-tabs.mo-slide .nav-tab[aria-current="page"], .seg.mo-slide button[aria-checked="true"] { background: transparent; box-shadow: none; }
+.nav-tabs.mo-slide .nav-tab:hover:not([aria-current="page"]) { background: var(--secondary); }
+.seg.mo-slide { --pill: var(--card); --gap: 2px; gap: 2px; }
+.seg button { transition: color var(--motion-duration-base); }
+
+/* Motion board: tiles, and a switch that shows the reduced-motion version without changing the device setting */
+.tile { display: flex; flex-direction: column; align-items: center; justify-content: flex-start; gap: 8px; min-height: 128px; padding: 20px 8px 12px; border: 1px solid var(--border); border-radius: var(--radius-card); background: var(--card); color: var(--card-foreground); text-align: center; cursor: pointer; }
+.tile > svg { width: 32px; height: 32px; color: var(--primary); }
+.tile:hover { background: var(--secondary); }
+.tile:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+.is-still [class*="ani-"], .is-still [class*="ani-"] *, .is-still [class*="mo-"], .is-still [class*="mo-"]::before, .is-still .btn, .is-still .check-box, .is-still .check-box::after { animation: none !important; transition: none !important; }
 
 /* Layout helpers */
 .row { display: flex; align-items: center; gap: 8px; }

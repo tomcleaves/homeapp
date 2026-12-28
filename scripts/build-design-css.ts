@@ -2,8 +2,8 @@
 // Explicit .ts extensions: this runs under plain Node, which doesn't resolve extensionless imports.
 import { writeFileSync } from "node:fs";
 import { tokensToCss } from "../shared/design/css.ts";
-import { fontStacks, radii, shadows, themes } from "../shared/design/tokens.ts";
+import { fontStacks, motion, radii, shadows, themes } from "../shared/design/tokens.ts";
 
 const out = new URL("../docs/design-tokens.css", import.meta.url);
-writeFileSync(out, tokensToCss({ themes, radii, fontStacks, shadows }));
+writeFileSync(out, tokensToCss({ themes, radii, fontStacks, shadows, motion }));
 console.log(`wrote ${out.pathname}`);

@@ -1,0 +1,170 @@
+/*
+ * Motion for the design system. Portable: the canvas links this file as it is, and the app can import it after
+ * docs/design-tokens.css. Rules and reasons are in docs/design-system.md, "Motion".
+ *
+ * Icons (`ani-*`) play once while an ancestor carries `data-playing`. src/lib/motion.ts sets that on any
+ * `[data-motion]` control for hover, keyboard focus and tap, and clears it when the gesture ends, so leaving early
+ * never cuts a motion off half way and a phone (which has no hover) still gets it.
+ * Every icon ends as it was drawn. Nothing loops.
+ */
+
+/* ---- Icons ---- */
+[class*="ani-"] { overflow: visible; }
+[class*="ani-"] [class^="part-"] { transform-box: view-box; transform-origin: 12px 12px; }
+
+[data-playing] .ani-hammer { transform-origin: 16% 84%; animation: mo-hammer var(--motion-duration-icon) ease-in-out; }
+@keyframes mo-hammer {
+  0%, 100% { transform: rotate(0deg); }
+  22% { transform: rotate(-24deg); }
+  40% { transform: rotate(14deg); animation-timing-function: ease-out; }
+  60% { transform: rotate(-14deg); }
+  76% { transform: rotate(10deg); }
+}
+
+[data-playing] .ani-calendar-days [class^="part-"] { animation: mo-appear var(--motion-duration-base) var(--motion-ease-soft) backwards; }
+[data-playing] .ani-calendar-days .part-2 { animation-delay: 60ms; }
+[data-playing] .ani-calendar-days .part-3 { animation-delay: 120ms; }
+[data-playing] .ani-calendar-days .part-4 { animation-delay: 180ms; }
+[data-playing] .ani-calendar-days .part-5 { animation-delay: 240ms; }
+[data-playing] .ani-calendar-days .part-6 { animation-delay: 300ms; }
+@keyframes mo-appear { from { opacity: 0; } to { opacity: 1; } }
+
+[data-playing] .ani-book-open [class^="part-"] { animation: mo-page var(--motion-duration-icon) var(--motion-ease-soft); }
+@keyframes mo-page { 0%, 100% { transform: scaleX(1); } 25% { transform: scaleX(0.45); } }
+
+[data-playing] .ani-plus, [data-playing] .ani-x { animation: mo-quarter var(--motion-duration-slow) var(--motion-ease-spring); }
+@keyframes mo-quarter { from { transform: rotate(0deg); } to { transform: rotate(90deg); } }
+
+[data-playing] .ani-check .part-1 { stroke-dasharray: 1; animation: mo-draw var(--motion-duration-slow) var(--motion-ease-soft); }
+@keyframes mo-draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+
+[data-playing] .ani-pencil { transform-origin: 10% 90%; animation: mo-scribble var(--motion-duration-icon) ease-in-out; }
+@keyframes mo-scribble {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  20% { transform: translate(4%, -2%) rotate(-10deg); }
+  40% { transform: translate(8%, 0) rotate(6deg); }
+  60% { transform: translate(12%, -2%) rotate(-8deg); }
+  80% { transform: translate(6%, 0) rotate(3deg); }
+}
+
+[data-playing] .ani-trash .part-1 { transform-origin: 20px 6px; animation: mo-lid var(--motion-duration-icon) var(--motion-ease-soft); }
+@keyframes mo-lid { 0%, 100% { transform: rotate(0deg); } 35%, 55% { transform: translateY(-1px) rotate(18deg); } }
+
+[data-playing] .ani-search { animation: mo-look var(--motion-duration-icon) ease-in-out; }
+@keyframes mo-look {
+  0%, 100% { transform: translate(0, 0); }
+  25% { transform: translate(-12%, -6%); }
+  50% { transform: translate(0, -14%); }
+  75% { transform: translate(12%, -4%); }
+}
+
+[data-playing] .ani-external-link .part-1 { animation: mo-leave-box var(--motion-duration-icon) var(--motion-ease-soft); }
+@keyframes mo-leave-box { 0%, 100% { transform: translate(0, 0); } 40% { transform: translate(3px, -3px); } }
+
+[data-playing] .ani-link .part-1 { animation: mo-link-a var(--motion-duration-icon) var(--motion-ease-soft); }
+[data-playing] .ani-link .part-2 { animation: mo-link-b var(--motion-duration-icon) var(--motion-ease-soft); }
+@keyframes mo-link-a { 0%, 100% { transform: translate(0, 0); } 35% { transform: translate(2px, -2px); } }
+@keyframes mo-link-b { 0%, 100% { transform: translate(0, 0); } 35% { transform: translate(-2px, 2px); } }
+
+[data-playing] .ani-log-out .part-1, [data-playing] .ani-chevron-right { animation: mo-nudge-right var(--motion-duration-slow) ease-out; }
+[data-playing] .ani-chevron-left { animation: mo-nudge-left var(--motion-duration-slow) ease-out; }
+[data-playing] .ani-corner-down-right { animation: mo-nudge-right var(--motion-duration-slow) ease-out; }
+@keyframes mo-nudge-right { 0%, 100% { transform: translateX(0); } 45% { transform: translateX(3px); } }
+@keyframes mo-nudge-left { 0%, 100% { transform: translateX(0); } 45% { transform: translateX(-3px); } }
+
+[data-playing] .ani-wrench { transform-origin: 72% 28%; animation: mo-tighten var(--motion-duration-icon) ease-in-out; }
+@keyframes mo-tighten {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-22deg); }
+  45% { transform: rotate(8deg); }
+  70% { transform: rotate(-16deg); }
+}
+
+[data-playing] .ani-package { transform-origin: 50% 92%; animation: mo-land var(--motion-duration-icon) ease-out; }
+@keyframes mo-land {
+  0%, 100% { transform: translateY(0) scale(1, 1); }
+  35% { transform: translateY(-22%) scale(1, 1); animation-timing-function: ease-in; }
+  65% { transform: translateY(0) scale(1.1, 0.88); }
+  82% { transform: translateY(0) scale(0.97, 1.03); }
+}
+
+/* The drawing looks the same upside down, so half a turn lands exactly where it began. */
+[data-playing] .ani-repeat { animation: mo-half var(--motion-duration-icon) var(--motion-ease-soft); }
+@keyframes mo-half { from { transform: rotate(0deg); } to { transform: rotate(180deg); } }
+
+[data-playing] .ani-map-pin { transform-origin: 50% 92%; animation: mo-hop var(--motion-duration-icon) ease-out; }
+@keyframes mo-hop {
+  0%, 62%, 100% { transform: translateY(0); }
+  30% { transform: translateY(-26%); animation-timing-function: ease-in; }
+  80% { transform: translateY(-8%); }
+}
+
+[data-playing] .ani-star { animation: mo-star var(--motion-duration-icon) ease-out; }
+@keyframes mo-star { 0%, 100% { transform: scale(1) rotate(0deg); } 40% { transform: scale(1.25) rotate(18deg); } 70% { transform: scale(0.96) rotate(-3deg); } }
+
+[data-playing] .ani-alert-triangle { animation: mo-shake var(--motion-duration-slow) ease-in-out; }
+@keyframes mo-shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-3px); }
+  40%, 80% { transform: translateX(3px); }
+}
+
+[data-playing] .ani-bar-chart [class^="part-"] { transform-origin: 12px 17px; animation: mo-grow var(--motion-duration-slow) var(--motion-ease-soft) backwards; }
+[data-playing] .ani-bar-chart .part-2 { animation-delay: 80ms; }
+[data-playing] .ani-bar-chart .part-3 { animation-delay: 160ms; }
+@keyframes mo-grow { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+
+/* ---- Components ---- */
+
+/* Press: anything you can push gives a little. */
+.mo-press { transition: transform var(--motion-duration-fast) var(--motion-ease-soft); }
+.mo-press:active { transform: scale(0.96); }
+
+/* Lift: a clickable card, for a real pointer only (a phone would leave it stuck up after a tap). */
+.mo-lift { transition: transform var(--motion-duration-base) var(--motion-ease-soft), box-shadow var(--motion-duration-base) var(--motion-ease-soft); }
+@media (hover: hover) and (pointer: fine) { .mo-lift:hover { transform: translateY(-2px); } }
+
+/* Slide: the selected pill travels between equal-width options. Set --n (options), --i (selected, from 0), --gap and --pill. */
+.mo-slide { --n: 2; --i: 0; --gap: 4px; --pill: var(--primary); position: relative; isolation: isolate; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: var(--gap); padding: 4px; }
+.mo-slide::before {
+  content: ""; position: absolute; z-index: -1; top: 4px; bottom: 4px; left: 4px; border-radius: 9999px; background: var(--pill);
+  width: calc((100% - 8px - (var(--n) - 1) * var(--gap)) / var(--n));
+  transform: translateX(calc(var(--i) * (100% + var(--gap))));
+  transition: transform var(--motion-duration-slow) var(--motion-ease-soft);
+}
+
+/* Expand: the wrapper animates its one grid row, so the height never has to be measured. */
+.mo-expand { display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows var(--motion-duration-slow) var(--motion-ease-soft), visibility 0s var(--motion-duration-slow); }
+.mo-expand > * { min-height: 0; overflow: hidden; }
+.mo-expand[data-state="open"] { grid-template-rows: 1fr; visibility: visible; transition: grid-template-rows var(--motion-duration-slow) var(--motion-ease-soft), visibility 0s; }
+.mo-turn { transition: transform var(--motion-duration-slow) var(--motion-ease-soft); }
+[aria-expanded="true"] .mo-turn { transform: rotate(180deg); }
+
+/* Strike: a line drawn through a finished job. */
+.mo-strike { background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0% 1.5px; transition: background-size var(--motion-duration-slow) var(--motion-ease-soft), color var(--motion-duration-base); }
+.mo-strike[data-done="true"] { background-size: 100% 1.5px; }
+
+/* Overlays: arrive gently, leave quickly. data-state is what Radix sets. */
+.mo-fade[data-state="open"] { animation: mo-appear var(--motion-duration-base) ease-out; }
+.mo-fade[data-state="closed"] { animation: mo-vanish var(--motion-duration-fast) ease-in forwards; }
+.mo-dialog[data-state="open"] { animation: mo-dialog-in var(--motion-duration-slow) var(--motion-ease-soft); }
+.mo-dialog[data-state="closed"] { animation: mo-dialog-out var(--motion-duration-fast) ease-in forwards; }
+.mo-menu { transform-origin: top left; }
+.mo-menu[data-state="open"] { animation: mo-menu-in var(--motion-duration-base) var(--motion-ease-soft); }
+.mo-menu[data-state="closed"] { animation: mo-vanish var(--motion-duration-fast) ease-in forwards; }
+.mo-toast[data-state="open"], .mo-row[data-state="open"] { animation: mo-rise var(--motion-duration-slow) var(--motion-ease-soft); }
+.mo-toast[data-state="closed"], .mo-row[data-state="closed"] { animation: mo-vanish var(--motion-duration-fast) ease-in forwards; }
+@keyframes mo-vanish { from { opacity: 1; } to { opacity: 0; } }
+@keyframes mo-dialog-in { from { opacity: 0; transform: translateY(8px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes mo-dialog-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: scale(0.98); } }
+@keyframes mo-menu-in { from { opacity: 0; transform: translateY(-4px) scale(0.96); } to { opacity: 1; transform: none; } }
+@keyframes mo-rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+/* Error: a field shakes once when it is rejected. The message under it carries the meaning. */
+.mo-error[aria-invalid="true"] { animation: mo-shake var(--motion-duration-slow) ease-in-out; }
+
+/* ---- Off switch: the person's reduced-motion setting. Everything lands in its final state at once. ---- */
+@media (prefers-reduced-motion: reduce) {
+  [class*="ani-"], [class*="ani-"] *, [class*="mo-"], [class*="mo-"]::before { animation: none !important; transition: none !important; }
+  .mo-press:active, .mo-lift:hover { transform: none; }
+}

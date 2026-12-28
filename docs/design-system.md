@@ -1,6 +1,6 @@
 # The Weekly Table: design system
 
-Soft, friendly and a little playful: baby pink and baby blue surfaces, rounded type, large corners, tinted shadows. This is the spec to build new UI from. The values live in `shared/design/tokens.ts`; `docs/design-tokens.css` is generated from it (`pnpm design:build`). Never type a hex value or a one-off pixel size in a component: use a token or a size from this page. Reasons and sources: `docs/design-research.md`. The visual reference is the "The Weekly Table: design system" canvas.
+Soft, friendly and a little playful: baby pink and baby blue surfaces, rounded type, large corners, tinted shadows. This is the spec to build new UI from. The values live in `shared/design/tokens.ts`; `docs/design-tokens.css` is generated from it (`pnpm design:build`). Never type a hex value or a one-off pixel size in a component: use a token or a size from this page. Motion styles are in `docs/design-motion.css`. Reasons and sources: `docs/design-research.md`. The visual reference is the "The Weekly Table: design system" canvas.
 
 Token names are shadcn's, so shadcn components pick the system up unchanged. The tests (`test/design-tokens.test.ts`) hold every colour pair named here to WCAG AA in both themes.
 
@@ -114,6 +114,59 @@ Charts use the shadcn chart component (Recharts) with `--chart-1` to `--chart-5`
 - **Empty and odd data.** No data: an empty state with a line saying what will appear and when. One point: draw the dot and its label, no line or area. A donut with a zero total: draw one `--muted` ring with "Nothing yet" in the centre, never divide by the total. Estimate vs actual with no estimate: show the actual bar alone and the text "No estimate".
 - **Donut.** Slices separated by a 2px gap in the card colour, the total in the centre in Fredoka.
 
+## Motion
+
+Motion says one of three things: "you can press this", "that worked", or "this came from there". If it says none of them, leave it out. The look is soft with a little bounce, to match the rounded shapes. The styles are in `docs/design-motion.css` and the icon drawings in `shared/design/icons.ts`; the "Motion" board on the canvas plays every one.
+
+**Rules**
+
+- **Once, then still.** Every motion plays once and ends where it started, or in its new state. Nothing loops except the loading spinner and skeleton.
+- **Never in the way.** The action happens at once and the motion plays over it. Don't delay a save, a page change or a click handler for an animation.
+- **One thing at a time.** Icons move inside controls (page tabs, buttons), because hovering is an offer to press. Icons in chips and lists of meta stay still: a list of twenty jobs must not twitch as the mouse crosses it.
+- **Hover is a bonus.** A phone has no hover, so the same icon motion plays on tap, and also on keyboard focus. Never put information in a motion alone.
+- **Cheap to draw.** Animate `transform`, `opacity` and stroke drawing. The two exceptions are expanding a section and the strike-through, which happen one at a time.
+- **Reduced motion.** When the device asks for less motion, everything lands in its final state at once. The stylesheet does this; don't write a component that depends on an animation finishing.
+- **Charts don't animate in.** Someone opening a chart wants the number, not to wait for it.
+
+| Token | Value | Use |
+|---|---|---|
+| `--motion-duration-fast` | 120ms | Press, tooltips, anything leaving |
+| `--motion-duration-base` | 200ms | Colour changes, menus, fades |
+| `--motion-duration-slow` | 320ms | Dialogs, toasts, sliding, expanding |
+| `--motion-duration-icon` | 600ms | A whole icon gesture; the longest anything runs |
+| `--motion-ease-soft` | settles gently | The default |
+| `--motion-ease-spring` | overshoots a little | Small things only: ticks, `plus`, `x` |
+
+In Tailwind: `ease-soft`, `ease-spring`, `duration-(--motion-duration-base)`.
+
+**Icons.** Give the control `data-motion` and the icon its `ani-` class; `attachMotion` in `src/lib/motion.ts`, called once on the app's root, does the rest.
+
+| Where | Icons |
+|---|---|
+| Pages | `hammer` lifts and taps twice; `calendar-days` fills in day by day; `book-open` opens from the spine |
+| Actions | `plus` and `x` make a quarter turn; `check` draws itself; `pencil` scribbles; `trash` lifts its lid; `search` looks around; `external-link` and `log-out` send their arrow out; `link` clicks together |
+| Direction | `chevron-left`, `chevron-right` and `corner-down-right` nudge the way they point |
+| Jobs | `wrench` tightens; `package` lands; `repeat` goes round; `map-pin` hops |
+| Feedback, data | `star` pops; `alert-triangle` shakes; `bar-chart` grows its bars |
+
+**Components**
+
+| Class | Component | Motion |
+|---|---|---|
+| `mo-press` | Button, tab, chip you can press | Shrinks to 96% while held |
+| `mo-lift` | Clickable card | Rises 2px with `shadow-md`; mouse only |
+| `mo-slide` | Nav tabs, segmented control | The selected pill slides to the new option. Options are equal width |
+| `mo-expand`, `mo-turn` | Job details, "Coming up" | Opens to its own height while the chevron turns over |
+| `mo-strike` | Finished job or bought part | A line draws through the title. Put it on an inline `<span>` so it follows wrapped lines |
+| `mo-fade` | Dialog backdrop | Fades |
+| `mo-dialog` | Dialog | Rises and grows from 96% |
+| `mo-menu` | Menu, popover, date picker | Grows from the corner nearest its button |
+| `mo-toast` | Toast | Rises into place |
+| `mo-row` | A job, part or recipe just added or removed | Rises in, fades out. Not for the first load of a list |
+| `mo-error` | A field that was rejected | Shakes once; the message below still says why |
+
+The overlay classes read `data-state="open"` and `data-state="closed"`, which Radix sets. The checkbox tick springs in when ticked and has no motion on page load.
+
 ## Dark mode
 
 Dark mode follows the system setting through a `.dark` class (already wired in `src/main.tsx`). The same token names get dusky navy surfaces with pastel text and brighter chart colours, so nothing in a component changes. Do not add `dark:` colour overrides to components; if a colour needs to differ, change the token. Both themes are covered by the same contrast tests.
@@ -129,8 +182,9 @@ On the design canvas, each board follows the system theme and has a switch butto
 - Do give every icon-only button an `aria-label`, and keep real `<button>`, `<a>`, `<label>` elements.
 - Don't use colour as the only signal (add an icon, text, a dash pattern).
 - Don't show an empty box: every list, table and chart has an empty state.
+- Do keep motion to one short gesture that means something. Don't loop it, and don't animate icons in lists.
 - Do let long titles wrap or truncate with an ellipsis (`line-clamp-2`), never overflow their card.
 
 ## Applying this to the app
 
-This is a separate step from building new UI. To adopt the system in `src/index.css`: replace its `:root`, `.dark` and `@theme inline` blocks with the ones in `docs/design-tokens.css` (keep the `@import` lines and the `@layer base` block); install `@fontsource-variable/fredoka` and `@fontsource-variable/nunito` and replace the Fraunces and Work Sans imports; then update the components in Tier 1 to the specs above. Run `pnpm test` and `pnpm typecheck` after.
+This is a separate step from building new UI. To adopt the system in `src/index.css`: replace its `:root`, `.dark` and `@theme inline` blocks with the ones in `docs/design-tokens.css` (keep the `@import` lines and the `@layer base` block); install `@fontsource-variable/fredoka` and `@fontsource-variable/nunito` and replace the Fraunces and Work Sans imports; import `docs/design-motion.css` after the tokens and call `attachMotion` once in `src/main.tsx`; then update the components in Tier 1 to the specs above. Run `pnpm test` and `pnpm typecheck` after.

@@ -34,6 +34,12 @@
   --chart-3: #193B69;
   --chart-4: #409C8D;
   --chart-5: #7D336A;
+  --motion-duration-fast: 120ms;
+  --motion-duration-base: 200ms;
+  --motion-duration-slow: 320ms;
+  --motion-duration-icon: 600ms;
+  --motion-ease-soft: cubic-bezier(0.22, 1, 0.36, 1);
+  --motion-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 .dark {
@@ -81,6 +87,8 @@
   --radius-xl: calc(var(--radius) + 4px);
   --radius-card: 1rem;
   --radius-pill: 9999px;
+  --ease-soft: var(--motion-ease-soft);
+  --ease-spring: var(--motion-ease-spring);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

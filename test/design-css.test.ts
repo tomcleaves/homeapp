@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import appCss from "../src/index.css?raw";
 import tokensCss from "../docs/design-tokens.css?raw";
 import { tokensToCss } from "@shared/design/css";
-import { fontStacks, radii, shadows, themes } from "@shared/design/tokens";
+import { fontStacks, motion, radii, shadows, themes } from "@shared/design/tokens";
 
-const css = tokensToCss({ themes, radii, fontStacks, shadows });
+const css = tokensToCss({ themes, radii, fontStacks, shadows, motion });
 
 /** The text inside the first `selector { … }` block. The blocks involved never nest. */
 function block(source: string, selector: string): string {

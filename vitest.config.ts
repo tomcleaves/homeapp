@@ -27,7 +27,7 @@ export default defineConfig(async () => {
     test: {
       include: ["test/**/*.test.ts"],
       // Vitest blanks CSS imports by default, `?raw` ones too. The design-system tests read these as text.
-      css: { include: [/src\/index\.css/, /docs\/design-tokens\.css/, /docs\/canvas\/components\.css/] },
+      css: { include: [/src\/index\.css/, /docs\/design-tokens\.css/, /docs\/design-motion\.css/, /docs\/canvas\/components\.css/] },
       setupFiles: ["./test/apply-migrations.ts"],
     },
   };
